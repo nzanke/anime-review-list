@@ -202,7 +202,7 @@ def main():
         save_all()
         if not os.environ.get('GITHUB_ACTIONS'):
             return
-        subprocess.run('git add catalog/thumbs.json catalog/thumbs index.html edit.html data/anilist-*.json && (git diff --cached --quiet || git commit -q -m "' + msg + '") '
+        subprocess.run('git add catalog/thumbs.json catalog/thumbs search.html edit.html data/anilist-*.json && (git diff --cached --quiet || git commit -q -m "' + msg + '") '
                        '&& for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done', shell=True)
         last_commit[0] = time.time()
     for b in range(0, len(todo), BATCH):

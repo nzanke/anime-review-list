@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>編集｜アニメレビュー索引</title>
+<title>年表｜アニメレビュー索引</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
@@ -199,12 +199,13 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
 <symbol id="i-lib" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
 </svg>
 
 <header><div class="wrap">
-  <h1><a href="./edit.html">アニメレビュー索引</a></h1>
-  <nav class="ptabs"><a href="./"><svg class="i"><use href="#i-eye"/></svg>閲覧</a><a href="./edit.html" aria-current="page"><svg class="i"><use href="#i-pen"/></svg>編集</a></nav>
+  <h1><a href="./">アニメレビュー索引</a></h1>
+  <nav class="ptabs"><a href="./search.html"><svg class="i"><use href="#i-search"/></svg>検索</a><a href="./edit.html" aria-current="page"><svg class="i"><use href="#i-cal"/></svg>年表</a></nav>
   <div class="tabs" id="tabs" hidden>
     <button class="tab" data-act="kind" data-k="movie"><svg class="i"><use href="#i-film"/></svg><span>映画</span></button>
     <button class="tab" data-act="kind" data-k="tv"><svg class="i"><use href="#i-tv"/></svg><span>テレビ</span></button>
@@ -259,7 +260,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const courOf=md=>{let m=parseInt(md,10),d=parseInt((md||'').split('-')[1],10)||0;if(!m)return '冬';if(m%3===0&&m<12&&d>=25)m++;return COURS[Math.floor((m-1)/3)][0]};
 
 // 台帳を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261126-1927';
+const CATV='20261201-1244';
 let CFG=LS.get('arl-cfg',{token:''});
 let CIDX=null;   // 台帳の索引 {movie:{年:作品数}, tv:{…}}
 let UIDX=null;   // 編集の索引 {movie:{年:{a:追加数,h:外した数,r:レビュー数,w:受賞数}}, tv:{…}}
@@ -380,7 +381,7 @@ function setKind(k){
   $('#home').hidden=!!k; $('#list').hidden=!k; $('#tabs').hidden=!k;
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   if(k){ if(location.hash!=='#'+k) history.replaceState(null,'','#'+k); render(); }
-  document.title=(k?KINDNAME[k]+'｜':'')+'編集｜アニメレビュー索引';
+  document.title=(k?KINDNAME[k]+'｜':'')+'年表｜アニメレビュー索引';
 }
 function soshuIn(k,y){let n=0;for(const id in SOSHU) if(SOSHU[id][1]==y&&(k==='movie'?id[0]==='f':id[0]!=='f')) n++;return n}
 function yearCount(k,y){const u=UIDX[k][y]||{};return (CIDX[k][y]||0)+(u.a||0)-(u.h||0)-(showSoshu?0:soshuIn(k,y))}

@@ -2,7 +2,7 @@
 
 使い方：python3 tools/split_thumbs.py
   catalog/thumbs/{movie,tv}/<年>.json … その年の作品の {作品ID: 表紙画像の名前}（個別ページが使う）
-  index.html と edit.html の「const CATV='…'」を今の日時に書き換える（台帳・表紙を作り直したら毎回）
+  search.html と edit.html の「const CATV='…'」を今の日時に書き換える（台帳・表紙を作り直したら毎回）
 build_catalog.py と anilist_match.py の最後に呼ばれる。
 """
 import json, os, re, shutil, time
@@ -30,7 +30,7 @@ def split():
 
 def stamp():
     v = time.strftime('%Y%m%d-%H%M', time.gmtime(time.time() + 9 * 3600))
-    for f in ('index.html', 'edit.html'):
+    for f in ('search.html', 'edit.html'):
         s = open(P(f), encoding='utf-8').read()
         s2 = re.sub(r"const CATV='[^']*';", f"const CATV='{v}';", s)
         if s2 != s:

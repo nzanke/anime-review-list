@@ -21,12 +21,12 @@ RUNS = 5
 
 SCENES = [
     # 名前, 画面幅, 開くURL, 操作, 終わりの条件（JavaScript）
-    ('閲覧トップを開く', 390, '', None, "document.querySelector('#info').textContent.length>0"),
-    ('閲覧で検索（スマホ）', 390, '', ('search', 'ガンダム'), "document.querySelectorAll('#results li').length>0"),
-    ('閲覧で検索（PC）', 1100, '', ('search', 'ガンダム'), "document.querySelectorAll('#results li').length>0"),
-    ('閲覧の個別ページ', 390, '#/movie/1981/f0311', None, "!!document.querySelector('.wh h2')"),
-    ('閲覧で検索（スマホ・10Mbps模擬）', 390, '', ('search', 'ガンダム'), "document.querySelectorAll('#results li').length>0", True),
-    ('閲覧の個別ページ（10Mbps模擬）', 390, '#/movie/1981/f0311', None, "!!document.querySelector('.wh h2')", True),
+    ('閲覧トップを開く', 390, 'search.html', None, "document.querySelector('#info').textContent.length>0"),
+    ('閲覧で検索（スマホ）', 390, 'search.html', ('search', 'ガンダム'), "document.querySelectorAll('#results li').length>0"),
+    ('閲覧で検索（PC）', 1100, 'search.html', ('search', 'ガンダム'), "document.querySelectorAll('#results li').length>0"),
+    ('閲覧の個別ページ', 390, 'search.html#/movie/1981/f0311', None, "!!document.querySelector('.wh h2')"),
+    ('閲覧で検索（スマホ・10Mbps模擬）', 390, 'search.html', ('search', 'ガンダム'), "document.querySelectorAll('#results li').length>0", True),
+    ('閲覧の個別ページ（10Mbps模擬）', 390, 'search.html#/movie/1981/f0311', None, "!!document.querySelector('.wh h2')", True),
     ('編集で年を開く', 390, 'edit.html#movie', ('edit', '2024'), "document.querySelectorAll('details.yr[data-y=\"2024\"] details.work').length>0"),
 ]
 
