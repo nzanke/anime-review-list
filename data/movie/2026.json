@@ -14,13 +14,11 @@
    "aw": [],
    "sr": [
     {
-     "id": "mx45w5nxk60e",
+     "id": "mx45letcetxg",
      "type": "web",
-     "title": "インタビュー　美術監督　滝口比呂志　神秘的なクスノキの表現　月光が隠し味に",
+     "title": "インタビュー　監督　伊藤智彦",
      "media": "MANTANWEB",
-     "url": "https://mantan-web.jp/article/20260126dog00m200023000c.html",
-     "date": "2026-01-27",
-     "year": 2026
+     "url": "https://mantan-web.jp/article/20260124dog00m200054000c.html"
     },
     {
      "id": "mx45o61ry68n",
@@ -32,13 +30,11 @@
      "year": 2026
     },
     {
-     "id": "mx45udpk6pz1",
+     "id": "mx45qqgcpcdh",
      "type": "web",
      "title": "インタビュー　監督　伊藤智彦",
-     "media": "アニメ！アニメ！",
-     "url": "https://animeanime.jp/article/2026/01/30/95631.html",
-     "date": "2026-01-30",
-     "year": 2026
+     "media": "ぴあ関西版WEB",
+     "url": "https://kansai.pia.co.jp/interview/cinema/2026-01/kusunoki.html"
     },
     {
      "id": "mx45sbde69p3",
@@ -50,18 +46,22 @@
      "year": 2026
     },
     {
-     "id": "mx45letcetxg",
+     "id": "mx45udpk6pz1",
      "type": "web",
-     "title": "インタビュー　監督　伊藤智彦",
-     "media": "MANTANWEB",
-     "url": "https://mantan-web.jp/article/20260124dog00m200054000c.html"
+     "title": "東野圭吾作品、なぜ初の“アニメ化”？　伊藤智彦監督が明かす「3本の柱」と制作の舞台裏",
+     "media": "アニメ！アニメ！",
+     "url": "https://animeanime.jp/article/2026/01/30/95631.html",
+     "date": "2026-01-30",
+     "year": 2026
     },
     {
-     "id": "mx45qqgcpcdh",
+     "id": "mx45w5nxk60e",
      "type": "web",
-     "title": "インタビュー　監督　伊藤智彦",
-     "media": "ぴあ関西版WEB",
-     "url": "https://kansai.pia.co.jp/interview/cinema/2026-01/kusunoki.html"
+     "title": "インタビュー　美術監督　滝口比呂志　神秘的なクスノキの表現　月光が隠し味に",
+     "media": "MANTANWEB",
+     "url": "https://mantan-web.jp/article/20260126dog00m200023000c.html",
+     "date": "2026-01-27",
+     "year": 2026
     },
     {
      "id": "mx463llp0rkc",
