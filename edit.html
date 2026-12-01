@@ -43,6 +43,7 @@ header h1 a{text-decoration:none}
 .ib{border:0;background:none;cursor:pointer;padding:5px;border-radius:6px;color:var(--sub);line-height:1;display:inline-flex;align-items:center;gap:4px}
 .ib:hover{background:var(--acc-pale);color:var(--acc)}
 .ib.on{background:var(--acc);color:#fff}
+.ib:disabled{opacity:.25;cursor:default;background:none}
 .ib.del:hover{background:hsl(4 60% 95%);color:var(--warn)}
 #status{font-size:12px;color:var(--sub);display:none;align-items:center;gap:3px;white-space:nowrap}
 body.edit #status{display:inline-flex}
@@ -200,6 +201,8 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
 <symbol id="i-lib" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
 </svg>
 
@@ -490,7 +493,7 @@ const artKey=r=>r.date||(r.year?r.year+'-99':'9999');
 const fmtDate=r=>r.date?r.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):(r.year||'');
 const ART={rv:{name:'レビュー',icon:'doc'},sr:{name:'資料',icon:'lib'}};
 const SRT={web:['ネット記事','globe'],book:['書籍・雑誌','book'],ndl:['NDL','lib']};
-function srLine(r){
+function srLine(r,i,n){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
   let body='';
   if(t==='ndl'){
@@ -503,23 +506,23 @@ function srLine(r){
   }else{
     body=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
   }
-  return `<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${body}</span><span class="ops"><button class="ib" data-act="editArt" data-t="sr" title="資料を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="sr" title="資料を削除">${ic('trash')}</button></span></li>`;
+  return `<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${body}</span><span class="ops"><button class="ib" data-act="moveArt" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-dir="1" title="下へ"${i===n-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="sr" title="資料を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="sr" title="資料を削除">${ic('trash')}</button></span></li>`;
 }
 function artSection(w,t){
-  const A=ART[t], list=w[t].slice().sort((a,b)=>artKey(a)<artKey(b)?-1:1);
+  const A=ART[t], list=t==='sr'?w[t].slice():w[t].slice().sort((a,b)=>artKey(a)<artKey(b)?-1:1);
   if(t==='sr'&&!list.length&&!editMode) return '';
   let h=`<h3>${ic(A.icon)}${A.name}</h3><ul>`;
   if(!list.length) h+='<li class="empty">まだありません</li>';
-  for(const r of list){
-    if(editing&&editing.t===t&&editing.id===r.id){h+='<li>'+rvForm(editing)+'</li>';continue}
-    if(t==='sr'){h+=srLine(r);continue}
+  list.forEach((r,i)=>{
+    if(editing&&editing.t===t&&editing.id===r.id){h+='<li>'+rvForm(editing)+'</li>';return}
+    if(t==='sr'){h+=srLine(r,i,list.length);return}
     const ti=`「${esc(r.title)}」`;
     const src=r.type==='web'
       ? `<span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>`
       : `<span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>`;
     const d=fmtDate(r);
     h+=`<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic(t==='iv'?'mic':'person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span>${r.inter?` <span class="au"><span class="ico">${ic('person')}</span>聞き手：${esc(r.inter)}</span>`:''} ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}</span><span class="ops"><button class="ib" data-act="editArt" data-t="${t}" title="${A.name}を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="${t}" title="${A.name}を削除">${ic('trash')}</button></span></li>`;
-  }
+  });
   h+='</ul>';
   h+= editing&&editing.t===t&&editing.isNew&&editing.w===w.id ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${t}">${ic('plus')}${A.name}を追加</button>`;
   return h;
@@ -640,6 +643,12 @@ document.addEventListener('click',async ev=>{
     }
     case 'unhide': {const u=ud(kind,b.dataset.y);u.hide=u.hide.filter(x=>x!==b.dataset.id);markDirty(kind,b.dataset.y);render();break}
     case 'addArt': editing={t:b.dataset.t,isNew:true,w:c.id,y:c.y,v:{}}; openSet.add('w-'+c.id); render(); break;
+    case 'moveArt': {
+      const s=slot(kind,c.y,c.id), id=b.closest('[data-r]').dataset.r, i=s.sr.findIndex(r=>r.id===id), j=i+(+b.dataset.dir);
+      if(i<0||j<0||j>=s.sr.length) break;
+      [s.sr[i],s.sr[j]]=[s.sr[j],s.sr[i]];
+      markDirty(kind,c.y); render(); break;
+    }
     case 'editArt': {const t=b.dataset.t,id=b.closest('[data-r]').dataset.r; editing={t,id,w:c.id,y:c.y,v:c.w[t].find(r=>r.id===id)}; render(); break}
     case 'delArt': {
       const t=b.dataset.t, s=slot(kind,c.y,c.id), id=b.closest('[data-r]').dataset.r, i=s[t].findIndex(r=>r.id===id), item=s[t][i];

@@ -280,7 +280,8 @@ async function showWork(k,y,id){
   if(!w){el.innerHTML=`<a class="back" href="#">${ic('undo')}検索に戻る</a><div class="none">作品が見つかりませんでした</div>`;return}
   const fx=(ud.fix||{})[id]||{}; if(fx.title) w.title=fx.title;
   const cour=k==='tv'?(fx.cour||w.cour||courOf(w.md)):'';
-  const s=(ud.w||{})[id]||{}, rv=(s.rv||[]).slice().sort((a,b)=>artKey(a)<artKey(b)?-1:1), sr=(s.sr||[]).slice().sort((a,b)=>artKey(a)<artKey(b)?-1:1), aw=(s.aw||[]).slice().sort((a,b)=>(a.year||9999)-(b.year||9999));
+  const s=(ud.w||{})[id]||{}, rv=(s.rv||[]).slice().sort((a,b)=>artKey(a)<artKey(b)?-1:1), sr=(s.sr||[]).slice(),  // 資料は年表（編集）で並べた順のまま
+  aw=(s.aw||[]).slice().sort((a,b)=>(a.year||9999)-(b.year||9999));
   const m=w.md.match(/^(\d+)(?:-(\d+))?/);
   const date=y+'年'+(m?(+m[1])+'月'+(m[2]?(+m[2])+'日':''):'');
   const facts=[[ic('cal')+(k==='tv'?'放送開始':'公開'),date+(cour?`（${cour}クール）`:'')]];
