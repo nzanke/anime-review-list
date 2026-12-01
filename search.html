@@ -180,6 +180,9 @@ const OPT=Object.assign({fTitle:true,fDir:false,fStudio:false,movie:true,tv:true
 // 台帳・表紙を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
 const CATV='20261201-1245';
 let TITLES=null, STAFF=null, HAS={}, SOSHU={}, THUMBS=null;
+let LCNT=null;   // インタビュー検索から取り込んだ記事の件数 {w:{作品ID:[インタビュー,レビュー]}}（links/count.json）
+// 作品ごとの件数：手で入れた記事（has.json）＋取り込み記事−年表で削除した取り込み記事
+function cnt(id){const h=HAS[id]||[],lc=(LCNT&&LCNT.w[id])||[0,0];return [(h[2]||0)+Math.max(0,lc[1]-(h[7]||0)),(h[3]||0)+Math.max(0,lc[0]-(h[6]||0)),h[4]||0]}
 // 表紙画像は AniList のもの（大きさ：small／medium／large）
 const thumb=(id,size,map=THUMBS)=>map&&map[id]?`https://s4.anilist.co/file/anilistcdn/media/anime/cover/${size}/${map[id]}`:'';
 const cache={};
@@ -194,6 +197,7 @@ let shown=0, hits=[];
 async function ensureIndex(){
   // 結果を出すのに要るのは作品名の索引（監督・スタジオで探すときはその索引も）。表紙と、PCで行に添える監督・スタジオはあとから
   const ps=[];
+  if(!LCNT) ps.push(getJSON('links/count.json').then(d=>{LCNT=d||{w:{}}}).catch(()=>{LCNT={w:{}}}));
   if(!TITLES) ps.push(getJSON('catalog/search-titles.json').then(d=>{TITLES=d.map(r=>({id:r[0],title:r[1],date:r[2],min:r[3],n:norm(r[1])}))}));
   if((OPT.fDir||OPT.fStudio)&&!STAFF) ps.push(loadStaff());
   if(ps.length){$('#info').textContent='索引を読み込み中…';await Promise.all(ps)}
@@ -220,7 +224,7 @@ async function search(){
     const k=w.k||kindOf(w.id);
     if(!OPT[k]) continue;
     if(!OPT.soshu&&SOSHU[w.id]) continue;
-    if(OPT.onlyArt&&!(HAS[w.id]&&HAS[w.id][2]+HAS[w.id][3]+HAS[w.id][4])) continue;
+    if(OPT.onlyArt){const c=cnt(w.id);if(!(c[0]+c[1]+c[2])) continue}
     if(toks.length){
       const st=STAFF&&STAFF[w.id];
       const ok=toks.every(t=>(OPT.fTitle&&w.n.includes(t))||(OPT.fDir&&st&&st.nd.includes(t))||(OPT.fStudio&&st&&st.ns.includes(t)));
@@ -239,7 +243,7 @@ function rowHtml(w){
   const dirs=st?(st.dir||'').split('、').filter(Boolean):[], sts=st?(st.studio||'').split('、').filter(x=>x&&x!=='-'):[];
   const sub=(dirs.length||sts.length)?`<span class="sub">${dirs.length?`<span>${ic('mega')}${esc(dirs.length>2?dirs.slice(0,2).join('・')+' ほか':dirs.join('・'))}</span>`:''}${sts.length?`<span class="ss">${ic('studio')}${esc(sts[0])}${sts.length>1?' ほか':''}</span>`:''}</span>`:'';
   const len=k==='movie'?(w.min?`<span class="len l${lenCls(w.min)[0]}" title="${lenCls(w.min)}（${w.min}分）">${lenCls(w.min)[0]}</span>`:'<span class="len none"></span>'):'<span class="len none"></span>';
-  const meta=h?`<span class="meta">${h[2]?`<span title="レビュー">${ic('doc')}${h[2]}</span>`:''}${h[3]?`<span title="資料">${ic('lib')}${h[3]}</span>`:''}${h[4]?`<span class="aw" title="受賞歴">${ic('trophy')}${h[4]}</span>`:''}</span>`:'';
+  const c=cnt(w.id), meta=c[0]+c[1]+c[2]?`<span class="meta">${c[0]?`<span title="レビュー">${ic('doc')}${c[0]}</span>`:''}${c[1]?`<span title="資料">${ic('lib')}${c[1]}</span>`:''}${c[2]?`<span class="aw" title="受賞歴">${ic('trophy')}${c[2]}</span>`:''}</span>`:'';
   const th=thumb(w.id,'small');
   return `<li><a class="row" href="#/${k}/${y}/${w.id}"><span class="th">${th?`<img src="${th}" alt="" loading="lazy" decoding="async">`:ic(k==='tv'?'tv':'film')}</span>${len}<span class="dt">${fmtD(w.date)}</span><span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${SOSHU[w.id]?'<span class="tag">総集編</span>':''}</span>${sub}</span>${meta}</a></li>`;
 }
@@ -271,7 +275,8 @@ async function showWork(k,y,id){
   el.innerHTML='<div class="none">読み込み中…</div>';
   document.body.style.setProperty('--acc',`var(--${k})`); document.body.style.setProperty('--acc-pale',`var(--${k}-pale)`);
   let cat, ud;
-  try{[cat,ud]=await Promise.all([getJSON(`catalog/${k}/${y}.json`),getJSON(`data/${k}/${y}.json`,true)])}catch(e){el.innerHTML='<div class="none">読み込めませんでした</div>';return}
+  let links=[];
+  try{[cat,ud,links]=await Promise.all([getJSON(`catalog/${k}/${y}.json`),getJSON(`data/${k}/${y}.json`,true),getJSON('links/'+encodeURIComponent(id)+'.json').catch(()=>null)])}catch(e){el.innerHTML='<div class="none">読み込めませんでした</div>';return}
   ud=ud||{w:{},add:[],fix:{}};
   let w=null;
   const c=(cat||[]).find(x=>x[0]===id);
@@ -280,7 +285,9 @@ async function showWork(k,y,id){
   if(!w){el.innerHTML=`<a class="back" href="#">${ic('undo')}検索に戻る</a><div class="none">作品が見つかりませんでした</div>`;return}
   const fx=(ud.fix||{})[id]||{}; if(fx.title) w.title=fx.title;
   const cour=k==='tv'?(fx.cour||w.cour||courOf(w.md)):'';
-  const s=(ud.w||{})[id]||{}, rv=(s.rv||[]).slice().sort((a,b)=>artKey(a)<artKey(b)?-1:1), sr=(s.sr||[]).slice(),  // 資料は年表（編集）で並べた順のまま
+  const s=(ud.w||{})[id]||{}, xl=new Set((((ud.xl||{})[id])||[]).map(x=>x[0])), have=new Set([...(s.rv||[]),...(s.sr||[])].map(x=>x.url).filter(Boolean));
+  const auto=kk=>(links||[]).filter(e=>e.k===kk&&!xl.has(e.u)&&!have.has(e.u)).map(e=>Object.assign({type:'web',title:e.t,media:e.s,url:e.u},e.d?{date:e.d,year:+e.d.slice(0,4)}:{},e.a?{author:e.a}:{}));
+  const rv=(s.rv||[]).concat(auto('r')).sort((a,b)=>artKey(a)<artKey(b)?-1:1), sr=(s.sr||[]).concat(auto('i')),  // 資料は年表で並べた順、そのあとに取り込み記事
   aw=(s.aw||[]).slice().sort((a,b)=>(a.year||9999)-(b.year||9999));
   const m=w.md.match(/^(\d+)(?:-(\d+))?/);
   const date=y+'年'+(m?(+m[1])+'月'+(m[2]?(+m[2])+'日':''):'');

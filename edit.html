@@ -107,6 +107,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .info{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--sub);padding:2px 0 4px}
 .info span{display:inline-flex;align-items:center;gap:3px}
 .ndl{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}
+.tag.au{border-color:var(--line);color:var(--sub);font-size:10px}
 .tag.so{border-color:var(--sub);color:var(--sub)}
 .ib.so.on{color:var(--acc);background:var(--acc-pale)}
 .tag{font-size:11px;border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:0 4px;margin-left:4px;font-weight:400}
@@ -274,7 +275,30 @@ let pending=LS.get('arl-pending',{});
 let kind=null, editMode=false, editing=null, undoStack=[];
 let onlyRv=LS.get('arl-onlyrv',false);
 let HAS={};    // 記事のある作品と追加した作品 {作品ID:[種類,年,レビュー数,資料数,受賞数,(追加作品の題名)]}（閲覧ページの検索用）
-let SOSHU={};   // 総集編の作品 {作品ID:[題名,年]}（data/soshu.json）
+let SOSHU={};
+// インタビュー検索から取り込んだ記事（tools/import_links.py が links/ に作る）。作品を開いたときにその作品の分だけ読む
+let LCNT={w:{},y:{}};   // {w:{作品ID:[インタビュー数,レビュー数]}, y:{"tv/2023":[…]}}
+const LINKS={};         // 作品ID → 記事の配列（読み込み中は 'loading'）
+const uhash=s=>{let h=0;for(const c of s) h=(h*31+c.codePointAt(0))|0;return (h>>>0).toString(36)};
+const KOF={sr:'i',rv:'r'};   // 資料欄＝インタビュー、レビュー欄＝レビュー
+function loadLinks(id){
+  if(LINKS[id]!==undefined) return;
+  if(!LCNT.w[id]){LINKS[id]=[];return}
+  LINKS[id]='loading';
+  fetch('links/'+encodeURIComponent(id)+'.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{LINKS[id]=d||[];render()});
+}
+// まだ手を加えていない取り込み記事（手で入れた記事と同じURL・削除済みのものは除く）
+function autoItems(k,y,id,t){
+  const L=LINKS[id]; if(!Array.isArray(L)) return [];
+  const u=ud(k,y), s=(u&&u.w[id])||{}, xl=new Set((((u&&u.xl)||{})[id]||[]).map(x=>x[0]));
+  const have=new Set([...(s.rv||[]),...(s.sr||[])].map(x=>x.url).filter(Boolean));
+  return L.filter(e=>e.k===KOF[t]&&!xl.has(e.u)&&!have.has(e.u)).map(e=>Object.assign({id:'L'+uhash(e.u),type:'web',title:e.t,media:e.s,url:e.u,src:'aw',auto:1},e.d?{date:e.d,year:+e.d.slice(0,4)}:{},e.a?{author:e.a}:{}));
+}
+const mergedList=(w,k,y,t)=>(t==='sr'?w[t].slice():w[t].slice().sort((a,b)=>artKey(a)<artKey(b)?-1:1)).concat(autoItems(k,y,w.id,t));
+// 取り込み記事を手で入れた記事と同じ扱いにする（並び替え・直しの前に）
+function materialize(k,y,id,t){const s=slot(k,y,id);const a=autoItems(k,y,id,t);if(a.length) s[t]=s[t].concat(a.map(({auto,...r})=>r));return s}
+function addXl(k,y,id,url,kk){const u=ud(k,y);u.xl=u.xl||{};(u.xl[id]=u.xl[id]||[]).push([url,kk])}
+function dropXl(k,y,id,url){const u=ud(k,y);if(u.xl&&u.xl[id]){u.xl[id]=u.xl[id].filter(x=>x[0]!==url);if(!u.xl[id].length) delete u.xl[id]}}   // 総集編の作品 {作品ID:[題名,年]}（data/soshu.json）
 let showSoshu=LS.get('arl-soshu',true);
 const openSet=new Set(LS.get('arl-open',[]));
 for(const k of ['movie','tv']){const ds=[...openSet].filter(x=>x.startsWith(k+'-d'));ds.slice(0,-1).forEach(x=>openSet.delete(x))}
@@ -302,12 +326,24 @@ async function ensureYear(k,y){
 function ud(k,y){return UD[k+'/'+y]}
 function slot(k,y,id){const u=ud(k,y);const s=u.w[id]=u.w[id]||{rv:[],aw:[]};s.iv=s.iv||[];s.sr=s.sr||[];return s}
 /* 台帳と編集を合わせた作品の一覧 */
+// 取り込み記事のうち、見せていないものの数 [インタビュー, レビュー]（削除したもの＋手で入れた記事と同じURLのもの）
+// その作品の記事を読み込んでいれば数え直し、まだなら前に保存した数（has.json の7・8番目）を使う
+function hiddenN(u,id,s){
+  const L=LINKS[id];
+  if(!Array.isArray(L)){const h=HAS[id]||[];return [h[6]||0,h[7]||0]}
+  const hide=new Set([...(((u.xl||{})[id])||[]).map(x=>x[0]),...[...(s.rv||[]),...(s.sr||[])].map(x=>x.url).filter(Boolean)]);
+  return ['i','r'].map(kk=>L.filter(e=>e.k===kk&&hide.has(e.u)).length);
+}
+function cnts(u,id,s){
+  const lc=LCNT.w[id]||[0,0], hid=hiddenN(u,id,s), mine=a=>(a||[]).filter(x=>!x.src).length;
+  return {srN:mine(s.sr)+Math.max(0,lc[0]-hid[0]), rvN:mine(s.rv)+Math.max(0,lc[1]-hid[1])};
+}
 function works(k,y){
   const key=k+'/'+y, u=UD[key]; if(!u||!CAT[key]) return [];
   const hide=new Set(u.hide), list=[];
   const mk=(id,title,md,studio,dir,added,cour,min)=>{
     const f=u.fix[id]||{}, s=u.w[id]||{};
-    return {id,title:f.title||title,md,studio,dir,added,cour:k==='tv'?(f.cour||cour||courOf(md)):null,rv:s.rv||[],aw:s.aw||[],iv:s.iv||[],sr:s.sr||[],orig:title,min:min||0,soshu:!!SOSHU[id]};
+    return {id,title:f.title||title,md,studio,dir,added,cour:k==='tv'?(f.cour||cour||courOf(md)):null,rv:s.rv||[],aw:s.aw||[],iv:s.iv||[],sr:s.sr||[],orig:title,min:min||0,soshu:!!SOSHU[id],...cnts(u,id,s)};
   };
   for(const [id,t,md,st,dr,mn] of CAT[key]) if(!hide.has(id)) list.push(mk(id,t,md,st,dr,false,null,mn));
   for(const a of u.add) list.push(mk(a.id,a.title,a.md||'','','',true,a.cour));
@@ -325,13 +361,18 @@ function markDirty(k,y){
   const u=ud(k,y);
   for(const id in u.w){const x=u.w[id];for(const t of ['iv','sr']) if(x[t]&&!x[t].length) delete x[t];if(!x.rv.length&&!x.aw.length&&!(x.iv||[]).length&&!(x.sr||[]).length) delete u.w[id]}
   for(const id in u.fix){if(!u.fix[id].title&&!u.fix[id].cour) delete u.fix[id]}
-  let r=0,a=0,iv=0,sr=0; for(const id in u.w){r+=u.w[id].rv.length;a+=u.w[id].aw.length;iv+=(u.w[id].iv||[]).length;sr+=(u.w[id].sr||[]).length}
-  const empty=!u.add.length&&!u.hide.length&&!Object.keys(u.w).length&&!Object.keys(u.fix).length;
+  const mine=a=>(a||[]).filter(x=>!x.src).length;
+  if(u.xl&&!Object.keys(u.xl).length) delete u.xl;
+  let r=0,a=0,iv=0,sr=0; for(const id in u.w){r+=mine(u.w[id].rv);a+=u.w[id].aw.length;sr+=mine(u.w[id].sr)}
+  const empty=!u.add.length&&!u.hide.length&&!Object.keys(u.w).length&&!Object.keys(u.fix).length&&!u.xl;
   if(empty){delete UIDX[k][y];pending[uPath(k,y)]=null}
   else{UIDX[k][y]={a:u.add.length,h:u.hide.length,r,w:a,i:iv,s:sr};pending[uPath(k,y)]=JSON.stringify(u,null,1)}
+  const keep6={};for(const id in HAS) keep6[id]=HAS[id];
   for(const id in HAS) if(HAS[id][0]===k&&HAS[id][1]==y) delete HAS[id];
-  for(const id in u.w){const x=u.w[id],c=[x.rv.length,(x.sr||[]).length,x.aw.length];if(c[0]+c[1]+c[2]) HAS[id]=[k,String(y),...c]}
-  for(const a of u.add){const x=u.w[a.id]||{};HAS[a.id]=[k,String(y),(x.rv||[]).length,(x.sr||[]).length,(x.aw||[]).length,a.title]}
+  // has.json：[種類,年,レビュー,資料,受賞,(追加作品の題名),削除した取り込みのインタビュー数,同レビュー数]（数は手で入れた記事だけ）
+  const old=keep6;
+  for(const id of new Set([...Object.keys(u.w),...Object.keys(u.xl||{})])){const x=u.w[id]||{},c=[mine(x.rv),mine(x.sr),(x.aw||[]).length];const L=LINKS[id];const [xs,xr]=Array.isArray(L)?hiddenN(u,id,x):[(old[id]||[])[6]||0,(old[id]||[])[7]||0];if(c[0]+c[1]+c[2]+xs+xr) HAS[id]=xs+xr?[k,String(y),...c,'',xs,xr]:[k,String(y),...c]}
+  for(const a of u.add){const x=u.w[a.id]||{};HAS[a.id]=[k,String(y),mine(x.rv),mine(x.sr),(x.aw||[]).length,a.title]}
   const hs={};Object.keys(HAS).sort().forEach(i=>hs[i]=HAS[i]);HAS=hs;
   pending['data/has.json']=JSON.stringify(HAS);
   pending['data/index.json']=JSON.stringify(UIDX,null,1);
@@ -387,11 +428,12 @@ function setKind(k){
   document.title=(k?KINDNAME[k]+'｜':'')+'年表｜アニメレビュー索引';
 }
 function soshuIn(k,y){let n=0;for(const id in SOSHU) if(SOSHU[id][1]==y&&(k==='movie'?id[0]==='f':id[0]!=='f')) n++;return n}
+const LY=(k,y)=>LCNT.y[k+'/'+y]||[0,0];
 function yearCount(k,y){const u=UIDX[k][y]||{};return (CIDX[k][y]||0)+(u.a||0)-(u.h||0)-(showSoshu?0:soshuIn(k,y))}
 function decades(k){
   const ys=new Set([...Object.keys(CIDX[k]),...Object.keys(UIDX[k]).filter(y=>UIDX[k][y].a)]);
   const m={};
-  for(const y of ys){if(onlyRv&&!(UIDX[k][y]||{}).r&&!(UIDX[k][y]||{}).w&&!(UIDX[k][y]||{}).i&&!(UIDX[k][y]||{}).s) continue;const d=Math.floor(y/10)*10;(m[d]=m[d]||[]).push(+y)}
+  for(const y of ys){if(onlyRv&&!(UIDX[k][y]||{}).r&&!(UIDX[k][y]||{}).w&&!(UIDX[k][y]||{}).s&&!LY(k,y)[0]&&!LY(k,y)[1]) continue;const d=Math.floor(y/10)*10;(m[d]=m[d]||[]).push(+y)}
   return Object.entries(m).map(([d,ys])=>[+d,ys.sort((a,b)=>b-a)]).sort((a,b)=>b[0]-a[0]);
 }
 const op=id=>openSet.has(id)?' open':'';
@@ -406,12 +448,12 @@ function render(){
   if(editMode&&editing&&editing.t==='work'&&editing.isNew&&editing.top) h+=workForm(editing);
   if(!decs.length) h+=`<div class="notice">${onlyRv?'レビューのある作品はまだありません。':'作品がありません。'}</div>`;
   for(const [d,ys] of decs){
-    let n=0,r=0,w=0,iv=0,sr=0; for(const y of ys){n+=yearCount(k,y);r+=(UIDX[k][y]||{}).r||0;w+=(UIDX[k][y]||{}).w||0;iv+=(UIDX[k][y]||{}).i||0;sr+=(UIDX[k][y]||{}).s||0}
+    let n=0,r=0,w=0,iv=0,sr=0; for(const y of ys){n+=yearCount(k,y);r+=((UIDX[k][y]||{}).r||0)+LY(k,y)[1];w+=(UIDX[k][y]||{}).w||0;sr+=((UIDX[k][y]||{}).s||0)+LY(k,y)[0]}
     const did=`${k}-d${d}`;
     h+=`<details class="dec" data-id="${did}"${op(did)}><summary>${d}年代${cntHtml(k,onlyRv?null:n,r,w,iv,sr)}</summary>`;
     if(openSet.has(did)) for(const y of ys){
       const yid=`${k}-y${y}`, key=k+'/'+y, u=UIDX[k][y]||{};
-      h+=`<details class="yr" data-id="${yid}" data-y="${y}"${op(yid)}><summary>${y}年${cntHtml(k,onlyRv?null:yearCount(k,y),u.r,u.w,u.i,u.s)}</summary>`;
+      h+=`<details class="yr" data-id="${yid}" data-y="${y}"${op(yid)}><summary>${y}年${cntHtml(k,onlyRv?null:yearCount(k,y),(u.r||0)+LY(k,y)[1],u.w,0,(u.s||0)+LY(k,y)[0])}</summary>`;
       if(openSet.has(yid)) h+= CAT[key]&&UD[key]?yearBody(k,y):'<div class="loading">読み込み中…</div>';
       h+='</details>';
     }
@@ -433,7 +475,7 @@ async function loadYear(k,y){
   try{await ensureYear(k,y)}catch(e){toast('読み込めませんでした');console.error(e)}
   loadingYears.delete(key); render();
 }
-function filt(ws){return onlyRv?ws.filter(w=>w.rv.length||w.aw.length||w.iv.length||w.sr.length):ws}
+function filt(ws){return onlyRv?ws.filter(w=>w.rvN||w.aw.length||w.srN):ws}
 function yearBody(k,y){
   const all=works(k,y);
   let h='';
@@ -443,7 +485,7 @@ function yearBody(k,y){
       const adding=editing&&editing.t==='work'&&editing.isNew&&!editing.top&&editing.y==y&&editing.cour===c;
       if(!ws.length&&!adding) continue;
       const cid=`tv-c${y}${c}`;
-      const r=ws.reduce((s,w)=>s+w.rv.length,0), a=ws.reduce((s,w)=>s+w.aw.length,0), iv=ws.reduce((s,w)=>s+w.iv.length,0), sr=ws.reduce((s,w)=>s+w.sr.length,0);
+      const r=ws.reduce((s,w)=>s+w.rvN,0), a=ws.reduce((s,w)=>s+w.aw.length,0), iv=0, sr=ws.reduce((s,w)=>s+w.srN,0);
       h+=`<details class="cour" data-id="${cid}"${op(cid)||(adding?' open':'')}><summary>${c}<span class="months">${mo}</span>${cntHtml(k,ws.length,r,a,iv,sr)}</summary>`;
       if(openSet.has(cid)||adding){
         h+=worksHtml(k,y,ws);
@@ -482,7 +524,7 @@ function worksHtml(k,y,ws){
   for(const w of ws){
     if(editing&&editing.t==='work'&&!editing.isNew&&editing.id===w.id){h+='<li>'+workForm(editing)+'</li>';continue}
     const wid='w-'+w.id;
-    h+=`<li><details class="work" data-id="${wid}" data-w="${w.id}" data-y="${y}"${op(wid)}><summary>${k==='movie'?(w.min?`<span class="len l${lenCls(w.min)[0]}" title="${lenCls(w.min)}（${w.min}分）">${lenCls(w.min)[0]}</span>`:'<span class="len none" title="上映時間不明"></span>'):''}${w.md?`<span class="dt">${fmtMd(w.md)}</span>`:'<span class="dt"></span>'}<span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${w.added?'<span class="tag">追加</span>':''}${w.soshu?'<span class="tag so">総集編</span>':''}</span>${subLine(w)}</span><span class="meta">${w.rv.length?`<span class="rc" title="レビュー数">${ic('doc')}${w.rv.length}</span>`:''}${w.sr.length?`<span class="rc" title="資料数">${ic('lib')}${w.sr.length}</span>`:''}${w.aw.length?`<span class="aw" title="受賞数">${ic('trophy')}${w.aw.length}</span>`:''}</span><span class="ops"><button class="ib so${w.soshu?' on':''}" data-act="soshu" title="${w.soshu?'総集編の印を外す':'総集編の印を付ける'}">${ic('layers')}</button><button class="ib" data-act="editWork" title="作品を編集">${ic('pen')}</button><button class="ib del" data-act="delWork" title="一覧から外す">${ic('trash')}</button></span></summary>`;
+    h+=`<li><details class="work" data-id="${wid}" data-w="${w.id}" data-y="${y}"${op(wid)}><summary>${k==='movie'?(w.min?`<span class="len l${lenCls(w.min)[0]}" title="${lenCls(w.min)}（${w.min}分）">${lenCls(w.min)[0]}</span>`:'<span class="len none" title="上映時間不明"></span>'):''}${w.md?`<span class="dt">${fmtMd(w.md)}</span>`:'<span class="dt"></span>'}<span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${w.added?'<span class="tag">追加</span>':''}${w.soshu?'<span class="tag so">総集編</span>':''}</span>${subLine(w)}</span><span class="meta">${w.rvN?`<span class="rc" title="レビュー数">${ic('doc')}${w.rvN}</span>`:''}${w.srN?`<span class="rc" title="資料数">${ic('lib')}${w.srN}</span>`:''}${w.aw.length?`<span class="aw" title="受賞数">${ic('trophy')}${w.aw.length}</span>`:''}</span><span class="ops"><button class="ib so${w.soshu?' on':''}" data-act="soshu" title="${w.soshu?'総集編の印を外す':'総集編の印を付ける'}">${ic('layers')}</button><button class="ib" data-act="editWork" title="作品を編集">${ic('pen')}</button><button class="ib del" data-act="delWork" title="一覧から外す">${ic('trash')}</button></span></summary>`;
     if(openSet.has(wid)) h+=workBody(w,y);
     h+='</details></li>';
   }
@@ -506,10 +548,11 @@ function srLine(r,i,n){
   }else{
     body=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
   }
-  return `<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${body}</span><span class="ops"><button class="ib" data-act="moveArt" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-dir="1" title="下へ"${i===n-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="sr" title="資料を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="sr" title="資料を削除">${ic('trash')}</button></span></li>`;
+  return `<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${body}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-dir="1" title="下へ"${i===n-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="sr" title="資料を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="sr" title="資料を削除">${ic('trash')}</button></span></li>`;
 }
 function artSection(w,t){
-  const A=ART[t], list=t==='sr'?w[t].slice():w[t].slice().sort((a,b)=>artKey(a)<artKey(b)?-1:1);
+  loadLinks(w.id);
+  const A=ART[t], list=mergedList(w,kind,w._y,t);
   if(t==='sr'&&!list.length&&!editMode) return '';
   let h=`<h3>${ic(A.icon)}${A.name}</h3><ul>`;
   if(!list.length) h+='<li class="empty">まだありません</li>';
@@ -521,13 +564,14 @@ function artSection(w,t){
       ? `<span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>`
       : `<span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>`;
     const d=fmtDate(r);
-    h+=`<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic(t==='iv'?'mic':'person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span>${r.inter?` <span class="au"><span class="ico">${ic('person')}</span>聞き手：${esc(r.inter)}</span>`:''} ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}</span><span class="ops"><button class="ib" data-act="editArt" data-t="${t}" title="${A.name}を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="${t}" title="${A.name}を削除">${ic('trash')}</button></span></li>`;
+    h+=`<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic(t==='iv'?'mic':'person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span>${r.inter?` <span class="au"><span class="ico">${ic('person')}</span>聞き手：${esc(r.inter)}</span>`:''} ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="editArt" data-t="${t}" title="${A.name}を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="${t}" title="${A.name}を削除">${ic('trash')}</button></span></li>`;
   });
   h+='</ul>';
   h+= editing&&editing.t===t&&editing.isNew&&editing.w===w.id ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${t}">${ic('plus')}${A.name}を追加</button>`;
   return h;
 }
 function workBody(w,y){
+  w._y=y;
   const aw=w.aw.slice().sort((a,b)=>(a.year||9999)-(b.year||9999));
   let h='<div class="wbody">';
   const info=[];
@@ -644,15 +688,19 @@ document.addEventListener('click',async ev=>{
     case 'unhide': {const u=ud(kind,b.dataset.y);u.hide=u.hide.filter(x=>x!==b.dataset.id);markDirty(kind,b.dataset.y);render();break}
     case 'addArt': editing={t:b.dataset.t,isNew:true,w:c.id,y:c.y,v:{}}; openSet.add('w-'+c.id); render(); break;
     case 'moveArt': {
-      const s=slot(kind,c.y,c.id), id=b.closest('[data-r]').dataset.r, i=s.sr.findIndex(r=>r.id===id), j=i+(+b.dataset.dir);
+      const s=materialize(kind,c.y,c.id,'sr'), id=b.closest('[data-r]').dataset.r, i=s.sr.findIndex(r=>r.id===id), j=i+(+b.dataset.dir);
       if(i<0||j<0||j>=s.sr.length) break;
       [s.sr[i],s.sr[j]]=[s.sr[j],s.sr[i]];
       markDirty(kind,c.y); render(); break;
     }
-    case 'editArt': {const t=b.dataset.t,id=b.closest('[data-r]').dataset.r; editing={t,id,w:c.id,y:c.y,v:c.w[t].find(r=>r.id===id)}; render(); break}
+    case 'editArt': {const t=b.dataset.t,id=b.closest('[data-r]').dataset.r; c.w._y=c.y; editing={t,id,w:c.id,y:c.y,v:mergedList(c.w,kind,c.y,t).find(r=>r.id===id)}; render(); break}
     case 'delArt': {
-      const t=b.dataset.t, s=slot(kind,c.y,c.id), id=b.closest('[data-r]').dataset.r, i=s[t].findIndex(r=>r.id===id), item=s[t][i];
-      s[t].splice(i,1); undoStack.push({k:kind,y:c.y,type:t,w:c.id,item,i});
+      const t=b.dataset.t, s=slot(kind,c.y,c.id), id=b.closest('[data-r]').dataset.r; c.w._y=c.y;
+      let i=s[t].findIndex(r=>r.id===id), item=i>=0?s[t][i]:mergedList(c.w,kind,c.y,t).find(r=>r.id===id);
+      if(!item) break;
+      if(i>=0) s[t].splice(i,1);
+      if(item.src) addXl(kind,c.y,c.id,item.url,KOF[t]);
+      undoStack.push({k:kind,y:c.y,type:t,w:c.id,item,i});
       markDirty(kind,c.y); render(); toast(`${ART[t].name}「${item.title}」を削除しました`,true); break;
     }
     case 'addAw': editing={t:'aw',isNew:true,w:c.id,y:c.y,v:{year:c.y}}; openSet.add('w-'+c.id); render(); break;
@@ -667,7 +715,7 @@ document.addEventListener('click',async ev=>{
       await ensureYear(u.k,u.y); const d=ud(u.k,u.y);
       if(u.type==='add') d.add.splice(u.i,0,u.item);
       else if(u.type==='hide') d.hide=d.hide.filter(x=>x!==u.id);
-      else{const s=slot(u.k,u.y,u.w);s[u.type].splice(u.i,0,u.item)}
+      else{const s=slot(u.k,u.y,u.w);if(u.i>=0) s[u.type].splice(u.i,0,u.item);if(u.item&&u.item.src) dropXl(u.k,u.y,u.w,u.item.url)}
       markDirty(u.k,u.y); render();
       toast(undoStack.length?'元に戻しました（さらに戻せます）':'元に戻しました',undoStack.length>0);
       break;
@@ -734,15 +782,16 @@ document.addEventListener('submit',async ev=>{
       for(const k of keep) if(fd[k]) r[k]=fd[k];
       if(t==='web'&&fd.date){r.date=fd.date;r.year=+fd.date.slice(0,4)}
       if(t!=='web'&&fd.year) r.year=+fd.year;
-      const L=s.sr; if(e.isNew) L.push(r); else L[L.findIndex(x=>x.id===e.id)]=r;
+      const L=s.sr; if(e.v&&e.v.src) r.src=e.v.src;
+      if(e.isNew) L.push(r); else{const i=L.findIndex(x=>x.id===e.id); if(i>=0) L[i]=r; else L.push(r)}
     }else if(f.dataset.form==='art'){
       const web=fd.type==='web';
       const r={id:e.isNew?uid():e.id,author:fd.author,inter:fd.inter,title:fd.title,type:fd.type,media:fd.media,url:fd.url};
       if(web){ if(fd.date){r.date=fd.date;r.year=+fd.date.slice(0,4)} }
       else{ if(fd.publisher) r.publisher=fd.publisher; if(fd.year) r.year=+fd.year }
       for(const k of ['author','inter','url']) if(!r[k]) delete r[k];
-      const L=s[e.t];
-      if(e.isNew) L.push(r); else L[L.findIndex(x=>x.id===e.id)]=r;
+      const L=s[e.t]; if(e.v&&e.v.src) r.src=e.v.src;
+      if(e.isNew) L.push(r); else{const i=L.findIndex(x=>x.id===e.id); if(i>=0) L[i]=r; else L.push(r)}
     }else{
       const a={id:e.isNew?uid():e.id,name:fd.name,prize:fd.prize,year:fd.year?+fd.year:''};
       if(!a.prize) delete a.prize; if(!a.year) delete a.year;
@@ -817,6 +866,7 @@ window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);setKind
 (async()=>{
   try{[CIDX,UIDX,SOSHU]=await Promise.all([getFile('catalog/index.json'),getFile('data/index.json',true),getFile('data/soshu.json',true).catch(()=>({})),getFile('data/has.json',true).catch(()=>({}))]).then(a=>{HAS=a[3]||{};return a.slice(0,3)})}catch(e){console.error(e)}
   SOSHU=SOSHU||{};
+  try{const r=await fetch('links/count.json');if(r.ok) LCNT=await r.json()}catch(e){}
   CIDX=CIDX||{movie:{},tv:{}};
   UIDX=UIDX||{}; UIDX.movie=UIDX.movie||{}; UIDX.tv=UIDX.tv||{};
   const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);

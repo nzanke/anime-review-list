@@ -1,0 +1,22 @@
+name: インタビュー検索の記事を取り込む
+on:
+  schedule:
+    - cron: '40 10 * * *'   # 毎日19時40分（日本時間）。インタビュー検索の新着（18時）のあと
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取り込む
+        run: python3 tools/import_links.py
+      - name: 結果を保存する
+        run: |
+          git config user.name nzanke
+          git config user.email nzanke@users.noreply.github.com
+          git add -A links
+          git diff --cached --quiet || git commit -m "インタビュー検索の記事を取り込み"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
