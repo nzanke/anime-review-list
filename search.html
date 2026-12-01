@@ -178,7 +178,7 @@ const lenCls=m=>m<30?'短編':m<60?'中編':'長編';
 const kindOf=id=>id[0]==='f'?'movie':'tv';
 const OPT=Object.assign({fTitle:true,fDir:false,fStudio:false,movie:true,tv:true,onlyArt:false,soshu:true},LS.get('arv-opts',{}));
 // 台帳・表紙を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261201-1244';
+const CATV='20261201-1245';
 let TITLES=null, STAFF=null, HAS={}, SOSHU={}, THUMBS=null;
 // 表紙画像は AniList のもの（大きさ：small／medium／large）
 const thumb=(id,size,map=THUMBS)=>map&&map[id]?`https://s4.anilist.co/file/anilistcdn/media/anime/cover/${size}/${map[id]}`:'';
