@@ -1,52 +1,5 @@
 {
- "w": {
-  "f0545": {
-   "rv": [],
-   "aw": [],
-   "sr": [
-    {
-     "id": "L1me28r2",
-     "type": "web",
-     "title": "押井守が語る、アニメ業界の課題とヒット作の必要性「『ヤマト』や『ガンダム』がなければ、私は監督になっていない」",
-     "media": "MOVIE WALKER PRESS",
-     "url": "https://press.moviewalker.jp/news/article/1129237/",
-     "date": "2023-03-16",
-     "year": 2023,
-     "src": "aw"
-    },
-    {
-     "id": "L3m0mlt",
-     "type": "web",
-     "title": "押井守が今の若い監督に望むことは？　アニメーション業界における批評の不在を語る",
-     "media": "リアルサウンド",
-     "url": "https://realsound.jp/movie/2023/03/post-1282558.html",
-     "date": "2023-03-17",
-     "year": 2023,
-     "src": "aw"
-    },
-    {
-     "id": "L151c5x7",
-     "type": "web",
-     "title": "押井守の「自分にとって決定的な作品」とは？　『天使のたまご』と後の作品への影響明かす",
-     "media": "リアルサウンド",
-     "url": "https://realsound.jp/movie/2025/11/post-2219545.html",
-     "date": "2025-11-15",
-     "year": 2025,
-     "src": "aw"
-    },
-    {
-     "id": "Lfpfpv2",
-     "type": "web",
-     "title": "押井守監督が語る、『天使のたまご』を構成する難解な“メタファー”とその解釈「監督が正解をもっていると思うのがもう間違い」",
-     "media": "MOVIE WALKER PRESS",
-     "url": "https://press.moviewalker.jp/news/article/1305149/",
-     "date": "2025-11-23",
-     "year": 2025,
-     "src": "aw"
-    }
-   ]
-  }
- },
+ "w": {},
  "add": [],
  "hide": [],
  "fix": {},
@@ -58,6 +11,22 @@
    ],
    [
     "https://anime.eiga.com/news/101482/",
+    "i"
+   ],
+   [
+    "https://press.moviewalker.jp/news/article/1129237/",
+    "i"
+   ],
+   [
+    "https://realsound.jp/movie/2023/03/post-1282558.html",
+    "i"
+   ],
+   [
+    "https://realsound.jp/movie/2025/11/post-2219545.html",
+    "i"
+   ],
+   [
+    "https://press.moviewalker.jp/news/article/1305149/",
     "i"
    ]
   ]
