@@ -58,22 +58,6 @@
     }
    ],
    "aw": []
-  },
-  "w57-170": {
-   "rv": [],
-   "aw": [],
-   "sr": [
-    {
-     "id": "L693rrf",
-     "type": "web",
-     "title": "永井豪：「ゲッターロボ」誕生秘話語る　石川賢への思い　「彼の才能は常に感じていた」",
-     "media": "MANTANWEB",
-     "url": "https://mantan-web.jp/article/20210630dog00m200061000c.html",
-     "date": "2021-07-01",
-     "year": 2021,
-     "src": "aw"
-    }
-   ]
   }
  },
  "add": [],
@@ -141,6 +125,10 @@
    ],
    [
     "https://www.animatetimes.com/news/details.php?id=1625106195",
+    "i"
+   ],
+   [
+    "https://mantan-web.jp/article/20210630dog00m200061000c.html",
     "i"
    ]
   ]
