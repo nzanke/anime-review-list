@@ -287,7 +287,8 @@ async function showWork(k,y,id){
   const cour=k==='tv'?(fx.cour||w.cour||courOf(w.md)):'';
   const s=(ud.w||{})[id]||{}, xl=new Set((((ud.xl||{})[id])||[]).map(x=>x[0])), have=new Set([...(s.rv||[]),...(s.sr||[])].map(x=>x.url).filter(Boolean));
   const auto=kk=>(links||[]).filter(e=>e.k===kk&&!xl.has(e.u)&&!have.has(e.u)).map(e=>Object.assign({type:'web',title:e.t,media:e.s,url:e.u},e.d?{date:e.d,year:+e.d.slice(0,4)}:{},e.a?{author:e.a}:{}));
-  const rv=(s.rv||[]).concat(auto('r')).sort((a,b)=>artKey(a)<artKey(b)?-1:1), sr=(s.sr||[]).concat(auto('i')),  // 資料は年表で並べた順、そのあとに取り込み記事
+  const rv=(s.rv||[]).concat(auto('r')), sr=(s.sr||[]).concat(auto('i')),  // レビューも資料も年表で並べた順、そのあとに取り込み記事
+   // 資料は年表で並べた順、そのあとに取り込み記事
   aw=(s.aw||[]).slice().sort((a,b)=>(a.year||9999)-(b.year||9999));
   const m=w.md.match(/^(\d+)(?:-(\d+))?/);
   const date=y+'年'+(m?(+m[1])+'月'+(m[2]?(+m[2])+'日':''):'');

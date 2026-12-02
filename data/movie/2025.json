@@ -61,17 +61,6 @@
   "f2314": {
    "rv": [
     {
-     "id": "Lqsya7p",
-     "author": "ねりま",
-     "title": "死の果てへの旅",
-     "type": "web",
-     "media": "宇宙、日本、練馬",
-     "url": "https://amberfeb.hatenablog.com/entry/2025/12/10/000000",
-     "date": "2025-12-10",
-     "year": 2025,
-     "src": "aw"
-    },
-    {
      "id": "L9bmhtp",
      "author": "氷川竜介",
      "title": "束縛からの解放を求める旅路",
@@ -79,6 +68,17 @@
      "media": "アニメハック",
      "url": "https://anime.eiga.com/news/column/hikawa_rekishi/125141/",
      "date": "2025-11-20",
+     "year": 2025,
+     "src": "aw"
+    },
+    {
+     "id": "Lqsya7p",
+     "author": "ねりま",
+     "title": "死の果てへの旅",
+     "type": "web",
+     "media": "宇宙、日本、練馬",
+     "url": "https://amberfeb.hatenablog.com/entry/2025/12/10/000000",
+     "date": "2025-12-10",
      "year": 2025,
      "src": "aw"
     },

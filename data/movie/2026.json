@@ -135,17 +135,6 @@
   "f2320": {
    "rv": [
     {
-     "id": "Lj98enk",
-     "author": "ねりま",
-     "title": "日常の倦怠、死からの跳躍",
-     "type": "web",
-     "media": "宇宙、日本、練馬",
-     "url": "https://amberfeb.hatenablog.com/entry/2026/01/14/000000",
-     "date": "2026-01-14",
-     "year": 2026,
-     "src": "aw"
-    },
-    {
      "id": "L9boh6e",
      "author": "氷川竜介",
      "title": "「ALL YOU NEED IS KILL」とループものの価値　〔アニメに歴史あり〕",
@@ -153,6 +142,17 @@
      "media": "アニメハック",
      "url": "https://anime.eiga.com/news/column/hikawa_rekishi/125478/",
      "date": "2026-01-04",
+     "year": 2026,
+     "src": "aw"
+    },
+    {
+     "id": "Lj98enk",
+     "author": "ねりま",
+     "title": "日常の倦怠、死からの跳躍",
+     "type": "web",
+     "media": "宇宙、日本、練馬",
+     "url": "https://amberfeb.hatenablog.com/entry/2026/01/14/000000",
+     "date": "2026-01-14",
      "year": 2026,
      "src": "aw"
     }
