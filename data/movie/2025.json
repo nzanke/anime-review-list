@@ -61,17 +61,6 @@
   "f2314": {
    "rv": [
     {
-     "id": "L9bmhtp",
-     "author": "氷川竜介",
-     "title": "束縛からの解放を求める旅路",
-     "type": "web",
-     "media": "アニメハック",
-     "url": "https://anime.eiga.com/news/column/hikawa_rekishi/125141/",
-     "date": "2025-11-20",
-     "year": 2025,
-     "src": "aw"
-    },
-    {
      "id": "Lqsya7p",
      "author": "ねりま",
      "title": "死の果てへの旅",
@@ -79,6 +68,17 @@
      "media": "宇宙、日本、練馬",
      "url": "https://amberfeb.hatenablog.com/entry/2025/12/10/000000",
      "date": "2025-12-10",
+     "year": 2025,
+     "src": "aw"
+    },
+    {
+     "id": "L9bmhtp",
+     "author": "氷川竜介",
+     "title": "束縛からの解放を求める旅路",
+     "type": "web",
+     "media": "アニメハック",
+     "url": "https://anime.eiga.com/news/column/hikawa_rekishi/125141/",
+     "date": "2025-11-20",
      "year": 2025,
      "src": "aw"
     },
@@ -103,6 +103,26 @@
      "media": "日経エンタ！ANIME STUDY",
      "url": "https://xtrend.nikkei.com/atcl/contents/18/01241/00005/",
      "date": "2025-12-05",
+     "year": 2025,
+     "src": "aw"
+    },
+    {
+     "id": "Lbnlt4d",
+     "type": "web",
+     "title": "芦田愛菜、『果てしなきスカーレット』復讐に囚われるヒロインに体当たり「魂を吹き込むような強い気持ちで演じた」",
+     "media": "クランクイン！",
+     "url": "https://www.crank-in.net/interview/177009",
+     "date": "2025-11-29",
+     "year": 2025,
+     "src": "aw"
+    },
+    {
+     "id": "Lfqmh8q",
+     "type": "web",
+     "title": "「不安に寄り添いながら、若者にとって力になれるような映画」細田守監督が明かす『果てしなきスカーレット』に託した想い｜最新の映画ニュースならMOVIE WALKER PRESS",
+     "media": "MOVIE WALKER PRESS",
+     "url": "https://press.moviewalker.jp/news/article/1307639/",
+     "date": "2025-11-21",
      "year": 2025,
      "src": "aw"
     }
