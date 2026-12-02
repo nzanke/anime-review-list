@@ -13,21 +13,19 @@
      "date": "2023-11-09",
      "year": 2023,
      "src": "aw"
-    },
-    {
-     "id": "L11ojleg",
-     "type": "web",
-     "title": "安彦良和：回顧展「描く人、安彦良和」インタビュー（1）　創作の原点　転機となった「ヤマト」「ガンダム」",
-     "media": "MANTANWEB",
-     "url": "https://mantan-web.jp/article/20240615dog00m200004000c.html",
-     "date": "2024-06-16",
-     "year": 2024,
-     "src": "aw"
     }
    ]
   }
  },
  "add": [],
  "hide": [],
- "fix": {}
+ "fix": {},
+ "xl": {
+  "w57-162": [
+   [
+    "https://mantan-web.jp/article/20240615dog00m200004000c.html",
+    "i"
+   ]
+  ]
+ }
 }
