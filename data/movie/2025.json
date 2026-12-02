@@ -227,25 +227,17 @@
      "src": "aw"
     }
    ]
-  },
-  "f2313": {
-   "rv": [
-    {
-     "id": "L1rjsh4f",
-     "author": "ねりま",
-     "title": "破天荒と誠実",
-     "type": "web",
-     "media": "宇宙、日本、練馬",
-     "url": "https://amberfeb.hatenablog.com/entry/2026/01/18/024445",
-     "date": "2026-01-18",
-     "year": 2026,
-     "src": "aw"
-    }
-   ],
-   "aw": []
   }
  },
  "add": [],
  "hide": [],
- "fix": {}
+ "fix": {},
+ "xl": {
+  "f2313": [
+   [
+    "https://amberfeb.hatenablog.com/entry/2026/01/18/024445",
+    "r"
+   ]
+  ]
+ }
 }
