@@ -64,16 +64,6 @@
    "aw": [],
    "sr": [
     {
-     "id": "L1ncpzfk",
-     "type": "web",
-     "title": "キューティーハニー：原点回帰した新作テレビアニメ　シリーズ構成・高橋ナツコに聞く",
-     "media": "MANTANWEB",
-     "url": "https://mantan-web.jp/article/20180412dog00m200051000c.html",
-     "date": "2018-04-14",
-     "year": 2018,
-     "src": "aw"
-    },
-    {
      "id": "L693rrf",
      "type": "web",
      "title": "永井豪：「ゲッターロボ」誕生秘話語る　石川賢への思い　「彼の才能は常に感じていた」",
@@ -144,6 +134,10 @@
    [
     "https://amberfeb.hatenablog.com/entry/2026/02/07/000000",
     "r"
+   ],
+   [
+    "https://mantan-web.jp/article/20180412dog00m200051000c.html",
+    "i"
    ]
   ]
  }
