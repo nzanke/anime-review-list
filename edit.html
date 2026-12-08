@@ -208,6 +208,8 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 .dbfold>summary h3::after{content:'▸';margin-left:4px;color:var(--sub);font-size:11px}
 .dbfold[open]>summary h3::after{content:'▾'}
 .dbfold>summary h3 .n{font-weight:400;color:var(--sub);font-size:11px;margin-left:2px}
+.dbg{list-style:none;font-size:12px;font-weight:700;color:var(--sub);margin:10px 0 2px;padding:0;border:0!important}
+.dbg:first-child{margin-top:2px}
 </style>
 </head>
 <body>
@@ -678,6 +680,7 @@ function artSection(w,t){
 // データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
 // 番号のない作品は、そのサイトの作品ページに絞った Google 検索へ
 const lucky=(q,site)=>'https://www.google.com/search?q='+encodeURIComponent(q+' site:'+site);
+const DBG=['国内データベース（アニメ）','国内データベース（映画）','海外データベース'];
 function dbItems(k,title,wiki,mal,fm,x,y){
   x=x||{}; if(!mal&&x.m) mal=x.m; if(!fm&&x.f) fm=x.f.startsWith('movies/')?'m'+x.f.slice(7):x.f.startsWith('animes/')?'a'+x.f.slice(7):'';
   const art=wiki||title, [a,sec]=art.split('#');
@@ -700,6 +703,9 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   L.push({i:'staffdb',t:title,s:'アニメスタッフデータベース',u:lucky(title,'seesaawiki.jp/w/radioi_34/d')});
   if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース',u:lucky(title,'db.eiren.org/contents')});
   L.forEach(d=>{if(d.u.startsWith('https://www.google.com/search')&&!/（検索）$/.test(d.s)) d.s+='（検索）'});
+  // 小見出しで3つに分ける（国内のアニメ・国内の映画・海外）。同じ組の中は今までの並び
+  const G={wiki:0,animetaizen:0,mediaarts:0,syoboi:0,animehack:0,sakuhin:0,animemorial:0,eigashi:0,staffdb:0,filmarks:1,eiga:1,allcinema:1,yahoo:1,kinenote:1,eiren:1,mal:2,anilist:2,keyframe:2};
+  L.forEach((d,n)=>{d.g=G[d.i]??0;d.n=n}); L.sort((a,b)=>a.g-b.g||a.n-b.n);
   return L;
 }
 function workBody(w,y){
@@ -730,7 +736,7 @@ function workBody(w,y){
     h+='</ul>';
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
   }
-  {const L=`<ul>`+dbs.map(d=>`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
+  {const L=`<ul>`+dbs.map((d,n)=>(n===0||dbs[n-1].g!==d.g?`<li class="dbg">${DBG[d.g]}</li>`:'')+`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
   // 年表では長いので折りたたむ（個別ページでは開いたまま）
   h+=SINGLE?`<h3>${ic('db')}作品データベース</h3>`+L:`<details class="dbfold"><summary><h3>${ic('db')}作品データベース<span class="n">${dbs.length}</span></h3></summary>${L}</details>`;}
   return h+'</div>';
