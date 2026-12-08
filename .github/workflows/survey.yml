@@ -5,4 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/survey_links.py
+      - run: python3 tools/wikidata_format.py P11039 P14825 P11648 P7886
