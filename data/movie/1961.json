@@ -92,6 +92,15 @@
      "media": "東映アニメーション",
      "url": "https://lineup.toei-anim.co.jp/ja/movie/movie_anju/",
      "sec": "of"
+    },
+    {
+     "id": "mxenwid2p2i4",
+     "type": "ndl",
+     "author": "森卓也",
+     "book": "アニメーション入門",
+     "publisher": "美術出版社",
+     "url": "https://dl.ndl.go.jp/pid/2510618",
+     "year": 1966
     }
    ]
   }
