@@ -6,6 +6,8 @@
   data/filmarks-unsure.json             … 迷う作品（候補つき）。確認ページで依頼者が選ぶ
   data/filmarks-decisions.json          … 依頼者の判断 {作品ID: "a…"/"m…" または "none"}。最優先で使い、消さない
 結び付けの決まり：
+  題名の末尾の「（第1期）」は外し、「第一章」は「第1章」にしてから比べる
+  候補が1つで題名がほぼ同じ（8割5分以上が一致、年が前後1年以内）なら確か
   確か … 題名（全角半角・カタカナひらがな・記号の違いは無視）が一致し、年が前後1年以内で、候補が1つに絞れる
   迷う … 題名がほぼ同じ（文字の9割以上が一致）か、題名は一致しても候補が複数あるもの
 """
@@ -46,7 +48,10 @@ def main():
             if dec[wid] != 'none':
                 found[wid] = dec[wid]
             continue
-        n = norm(title)
+        # 「（第1期）」「（第1クール）」は Filmarks では付かないことが多い。漢数字の章は数字に
+        t2 = re.sub(r'\s*[（(]第[1一]期[）)]$', '', title)
+        t2 = re.sub(r'第([一二三四五六七八九])章', lambda m: '第%d章' % ('一二三四五六七八九'.index(m.group(1)) + 1), t2)
+        n = norm(t2)
         near = lambda c: c[2] is None or abs(c[2] - y) <= 1
         exact = [c for c in by[kind].get(n, []) if near(c)]
         if len(exact) == 1:
@@ -60,6 +65,9 @@ def main():
         cands = []
         for k2 in difflib.get_close_matches(n, keys[kind], n=6, cutoff=0.9):
             cands += [c for c in by[kind][k2] if near(c)]
+        # 候補が1つで、題名の文字の8割5分以上が一致すれば確か
+        if len(cands) == 1 and difflib.SequenceMatcher(None, n, norm(cands[0][0])).ratio() >= 0.85:
+            found[wid] = code(cands[0][1]); continue
         if cands:
             unsure.append({'id': wid, 'title': title, 'date': date, 'cands': [{'t': c[0], 'u': c[1], 'y': c[2]} for c in cands[:4]]})
     # 年ごとに書き出す
