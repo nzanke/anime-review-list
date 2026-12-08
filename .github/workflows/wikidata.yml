@@ -13,4 +13,4 @@ jobs:
       - if: ${{ inputs.args != '--find' }}
         run: |
           git config user.name nzanke; git config user.email nzanke@users.noreply.github.com
-          git add data/wikidata-ids.json && git commit -m "Wikidata の作品番号" && git push
+          git add data/wikidata-ids.json data/wikidata-labels.json 2>/dev/null; git add -A data/wikidata-*.json && git commit -m "Wikidata の作品番号" && git push

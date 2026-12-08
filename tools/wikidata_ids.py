@@ -44,5 +44,23 @@ def collect(props):
     print('記事', len(out))
 
 
+def labels(props):
+    # 記事名で結び付かない作品のため、日本語の題名と最初の公開年も集める → data/wikidata-labels.json [[題名, 年, {プロパティ: 番号}], …]
+    items = {}
+    for p in props:
+        q = f'''SELECT ?i ?l ?d ?v WHERE {{ ?i wdt:{p} ?v . ?i rdfs:label ?l . FILTER(LANG(?l)="ja") OPTIONAL {{ ?i wdt:P577 ?d }} }}'''
+        d = get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q))
+        for b in d['results']['bindings']:
+            it = items.setdefault(b['i']['value'], {'l': b['l']['value'], 'y': None, 'p': {}})
+            it['p'][p] = b['v']['value']
+            if 'd' in b and b['d']['value'][:4].lstrip('-').isdigit():
+                y = int(b['d']['value'][:4]); it['y'] = y if it['y'] is None else min(it['y'], y)
+        print(p, len(d['results']['bindings']), '件', flush=True)
+    out = [[v['l'], v['y'], v['p']] for v in items.values()]
+    json.dump(out, open(os.path.join(ROOT, 'data', 'wikidata-labels.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('項目', len(out))
+
+
 if __name__ == '__main__':
-    find() if sys.argv[1:] == ['--find'] else collect(sys.argv[1:])
+    a = sys.argv[1:]
+    find() if a == ['--find'] else labels(a[1:]) if a[:1] == ['--labels'] else collect(a)
