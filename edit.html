@@ -200,6 +200,8 @@ dialog .btns button.p{background:var(--acc);color:#fff}
   form.f label{grid-template-columns:4.8em 1fr}
 }
 .src .ico img.fav{width:14px;height:14px;vertical-align:-2px;border-radius:2px;margin-right:3px}
+.dbr .dbi{display:inline-flex;align-items:center;margin-right:6px;vertical-align:-1px}
+.dbr .dbi img.fav{margin:0}
 </style>
 </head>
 <body>
@@ -677,7 +679,7 @@ function workBody(w,y){
     h+='</ul>';
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
   }
-  h+=`<h3>${ic('db')}データベース</h3><ul>`+dbs.map(d=>`<li class="rv"><span class="txt"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span>${esc(d.s)}</span></span></li>`).join('')+'</ul>';
+  h+=`<h3>${ic('db')}データベース</h3><ul>`+dbs.map(d=>`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
   return h+'</div>';
 }
 
