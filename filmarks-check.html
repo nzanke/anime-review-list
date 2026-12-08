@@ -46,7 +46,9 @@ function draw(){
   st(`${page+1}／${pages}ページ（全${ITEMS.length}件）`);
   document.getElementById('prev').disabled=page===0; document.getElementById('next').disabled=page>=pages-1;
 }
-document.addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('button.c');if(!b)return;pick[b.dataset.id]=b.dataset.v;draw()});
+// 選んだ内容は押すたびにブラウザに覚えさせる（保存前に開き直しても消えない）
+const KEEP='arl-fm-pick';
+document.addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('button.c');if(!b)return;pick[b.dataset.id]=b.dataset.v;try{const m=JSON.parse(localStorage.getItem(KEEP)||'{}');m[b.dataset.id]=b.dataset.v;localStorage.setItem(KEEP,JSON.stringify(m))}catch(e){}draw()});
 document.getElementById('prev').onclick=()=>{page--;draw();scrollTo(0,0)};
 document.getElementById('next').onclick=()=>{page++;draw();scrollTo(0,0)};
 async function gh(method,path,body){const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});if(!r.ok&&!(method==='GET'&&r.status===404))throw new Error(r.status);return r.status===404?null:r.json()}
@@ -69,6 +71,7 @@ document.getElementById('save').onclick=async()=>{
     const [u,d]=await Promise.all([fetch('data/filmarks-unsure.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]),fetch('data/filmarks-decisions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{})]);
     DEC=d||{}; ITEMS=(u||[]).filter(i=>!(i.id in DEC)&&i.cands.length);
     ITEMS.forEach(i=>pick[i.id]=code(i.cands[0].u));
+    try{Object.assign(pick,Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(KEEP)||'{}')).filter(([k])=>k in pick)))}catch(e){}
   }catch(e){}
   draw();
 })();
