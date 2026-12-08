@@ -52,7 +52,7 @@ def labels(props):
     for p in props:
         # アニメの作品だけ（種類がアニメ映画・アニメのテレビ番組など、またはジャンルがアニメ）。実写も含む大きな項目は答えが途中で切れるため
         an = '''{ ?i wdt:P31 ?t . VALUES ?t { wd:Q202866 wd:Q20650540 wd:Q581714 wd:Q1107 wd:Q17175676 wd:Q63952888 wd:Q100269041 } } UNION { ?i wdt:P136 ?g . VALUES ?g { wd:Q202866 wd:Q1107 wd:Q11425 } }'''
-        q = f'''SELECT ?i ?l ?d ?v WHERE {{ ?i wdt:{p} ?v . {an} ?i rdfs:label ?l . FILTER(LANG(?l)="ja") OPTIONAL {{ ?i wdt:P577 ?d }} }}'''
+        q = f'''SELECT ?i ?l ?d ?v WHERE {{ ?i wdt:{p} ?v . {an} ?i rdfs:label ?l . FILTER(LANG(?l)="ja") OPTIONAL {{ ?i wdt:P577|wdt:P580 ?d }} }}'''   # 公開日、なければ放送開始日（テレビシリーズ）
         d = get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q))
         for b in d['results']['bindings']:
             it = items.setdefault(b['i']['value'], {'l': b['l']['value'], 'y': None, 'p': {}})

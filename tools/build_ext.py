@@ -1,13 +1,13 @@
 """Wikidata の作品番号（data/wikidata-ids.json）を台帳の作品に結び付け、年ごとに書き出す。
 
 使い方：python3 tools/build_ext.py
-出力：catalog/ext/{movie,tv}/<年>.json … {作品ID: {a: allcinema, e: 映画.com, f: Filmarks（"movies/…"）, m: MyAnimeList, k: KINENOTE, kf: Keyframe の住所}}
+出力：catalog/ext/{movie,tv}/<年>.json … {作品ID: {a: allcinema, e: 映画.com, f: Filmarks（"movies/…"）, m: MyAnimeList, k: KINENOTE, kf: Keyframe の住所, al: AniList, tz: アニメ大全, ah: アニメハック, sy: しょぼいカレンダー, ma: メディア芸術データベース}}
 結び付け：台帳の日本語版ウィキペディア記事名（節つき「記事#節」はシリーズ記事の一部なので使わない）
 """
 import glob, json, os, shutil
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = lambda *a: os.path.join(ROOT, *a)
-KEY = {'P2465': 'a', 'P7222': 'e', 'P13904': 'f', 'P4086': 'm', 'P2508': 'k'}
+KEY = {'P2465': 'a', 'P7222': 'e', 'P13904': 'f', 'P4086': 'm', 'P2508': 'k', 'P11039': 'tz', 'P14825': 'ah', 'P11648': 'sy', 'P7886': 'ma'}
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from filmarks_match import norm
@@ -45,6 +45,8 @@ for k in ['movie', 'tv']:
         # Keyframe Staff List：2000年以降の作品に、AniList のローマ字題名から住所を組み立てる（小文字にして空白を「-」）。ページがあるかは確かめていない
         for r in json.load(open(f, encoding='utf-8')):
             aid = AM.get(r[0])
+            if aid:
+                out.setdefault(r[0], {})['al'] = aid   # AniList の作品ページ
             if int(os.path.basename(f)[:4]) >= 2000 and aid and str(aid) in RJ:
                 out.setdefault(r[0], {})['kf'] = RJ[str(aid)].lower().replace(' ', '-')
         if out:

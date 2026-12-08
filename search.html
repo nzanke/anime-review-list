@@ -291,8 +291,13 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   const art=wiki||title, [a,sec]=art.split('#');
   const L=[{i:'wiki',t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
   L.push(mal?{i:'mal',t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{i:'mal',t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
+  L.push({i:'anilist',t:title,s:'AniList',u:x.al?'https://anilist.co/anime/'+x.al:lucky(title,'anilist.co/anime')});
   L.push(fm?{i:'filmarks',t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{i:'filmarks',t:title,s:'Filmarks',u:lucky(title,k==='movie'?'filmarks.com/movies':'filmarks.com/animes')});
-  if(x.e) L.push({i:'eiga',t:title,s:'映画.com',u:'https://eiga.com/movie/'+x.e+'/'}); else L.push({i:'eiga',t:title,s:'映画.com',u:k==='movie'?lucky(title,'eiga.com/movie'):lucky(title,'anime.eiga.com/program')});
+  L.push({i:'animetaizen',t:title,s:'アニメ大全',u:x.tz?'https://db.animedb.jp/index.php/searchdata/?mode=view&id='+x.tz:lucky(title,'db.animedb.jp')});
+  L.push({i:'mediaarts',t:title,s:'メディア芸術データベース',u:x.ma?'https://mediaarts-db.artmuseums.go.jp/id/'+x.ma:lucky(title,'mediaarts-db.artmuseums.go.jp')});
+  if(k==='tv'||x.sy) L.push({i:'syoboi',t:title,s:'しょぼいカレンダー',u:x.sy?'https://cal.syoboi.jp/tid/'+x.sy:lucky(title,'cal.syoboi.jp/tid')});
+  L.push({i:'animehack',t:title,s:'アニメハック',u:x.ah?'https://anime.eiga.com/program/'+x.ah:lucky(title,'anime.eiga.com/program')});
+  if(x.e) L.push({i:'eiga',t:title,s:'映画.com',u:'https://eiga.com/movie/'+x.e+'/'}); else if(k==='movie') L.push({i:'eiga',t:title,s:'映画.com',u:lucky(title,'eiga.com/movie')});
   if(x.a) L.push({i:'allcinema',t:title,s:'allcinema',u:'https://www.allcinema.net/cinema/'+x.a}); else L.push({i:'allcinema',t:title,s:'allcinema（検索）',u:'https://www.allcinema.net/search?send_type=form&search_target=cinema&search_ambiguous=1&search_word='+encodeURIComponent(title)});
   if(k==='movie'&&x.a) L.push({i:'yahoo',t:title,s:'Yahoo!映画レビュー',u:'https://search.yahoo.co.jp/movie?p='+encodeURIComponent(title)+'&ml='+encodeURIComponent(`q:${title};movieCinemaId:${x.a};prop:movie_revlist;`)}); else if(k==='movie') L.push({i:'yahoo',t:title,s:'Yahoo!映画レビュー（検索）',u:'https://search.yahoo.co.jp/search?p='+encodeURIComponent(title+' 映画')});
   L.push({i:'kinenote',t:title,s:'KINENOTE',u:x.k?'https://www.kinenote.com/main/public/cinema/detail.aspx?cinema_id='+x.k:lucky(title,'kinenote.com/main/public/cinema')});
