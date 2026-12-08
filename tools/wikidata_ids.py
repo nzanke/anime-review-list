@@ -32,7 +32,9 @@ def find():
 
 
 def collect(props):
-    out = {}
+    # 既にある番号に足す（大きな問い合わせは途中で切れるので、項目を分けて動かせるように）
+    path = os.path.join(ROOT, 'data', 'wikidata-ids.json')
+    out = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
     for p in props:
         q = f'''SELECT ?t ?v WHERE {{ ?i wdt:{p} ?v . ?a schema:about ?i ; schema:isPartOf <https://ja.wikipedia.org/> ; schema:name ?t . }}'''
         d = get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q))
