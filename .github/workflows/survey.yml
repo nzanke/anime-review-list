@@ -1,8 +1,11 @@
 name: 外部サイトの情報を数える
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      props: {description: 'プロパティ番号', required: true}
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/wikidata_format.py P11039 P14825 P11648 P7886
+      - run: python3 tools/wikidata_format.py ${{ inputs.props }}
