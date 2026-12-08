@@ -111,6 +111,8 @@ mark{background:hsl(50 90% 85%);color:inherit;border-radius:2px}
 .none{color:var(--sub);font-size:14px;padding:10px 2px}
 footer#credit{font-size:11px;color:var(--sub);padding:18px 14px 30px;line-height:1.5;border-top:1px solid var(--line);margin-top:10px}
 [hidden]{display:none!important}
+.src .ico .i.wiki{color:#3a3a3a}
+.src .ico .i.mal{color:#2e51a2}
 </style>
 </head>
 <body>
@@ -140,6 +142,9 @@ footer#credit{font-size:11px;color:var(--sub);padding:18px 14px 30px;line-height
 <symbol id="i-lib" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
 <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-wiki" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5.5 8.5l3 8 3.5-8 3.5 8 3-8" stroke-linejoin="round"/></symbol>
+<symbol id="i-mal" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><text x="12" y="15.6" text-anchor="middle" font-size="8.6" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor" stroke="none">MAL</text></symbol>
+
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
 </svg>
 <header><div class="wrap">
@@ -274,8 +279,8 @@ function more(){
 // データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
 function dbItems(k,title,wiki,mal,fm){
   const art=wiki||title, [a,sec]=art.split('#');
-  const L=[{t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
-  L.push(mal?{t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
+  const L=[{i:'wiki',t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
+  L.push(mal?{i:'mal',t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{i:'mal',t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
   L.push(fm?{t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{t:title,s:'Filmarks（検索）',u:'https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title)});
   return L;
 }
@@ -328,7 +333,7 @@ async function showWork(k,y,id){
   <div class="wh${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<span class="kind">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${SOSHU[id]?'<span class="tag">総集編</span>':''}</span><h2>${esc(w.title)}</h2>
   <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
   const sec=(icon,name,list,fn)=>list.length?`<div class="sec"><h3>${ic(icon)}${name}<span class="n">${list.length}件</span></h3><ul>${list.map(fn).join('')}</ul></div>`:'';
-  h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr,srLine)+sec('db','データベース',dbs,d=>`<li class="it"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${ic('db')}</span>${esc(d.s)}</span></li>`)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
+  h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr,srLine)+sec('db','データベース',dbs,d=>`<li class="it"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${d.i?`<svg class="i ${d.i}"><use href="#i-${d.i}"/></svg>`:ic('db')}</span>${esc(d.s)}</span></li>`)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
   if(!rv.length&&!sr.length&&!aw.length) h+='<div class="none">まだ記事は登録されていません。</div>';
   el.innerHTML=h;
   document.title=w.title+'｜アニメレビュー索引';
