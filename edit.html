@@ -238,8 +238,12 @@ body.single ul.works,body.single ul.works>li{margin:0!important;padding:0!import
 body.single details.work{margin:14px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 body.single details.work>.wbody{padding:0 0 8px!important;border:0!important}
 
-blockquote.q{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;white-space:pre-wrap;position:relative}
-blockquote.q.open{display:block;-webkit-line-clamp:unset}
+blockquote.q{max-height:calc(4 * 1.75em + 12px);overflow:hidden;white-space:pre-wrap;position:relative}
+blockquote.q.more{cursor:pointer;padding-bottom:22px}
+blockquote.q.more::after{content:'▾ 押すと全文';position:absolute;left:0;right:0;bottom:0;padding:16px 10px 3px;text-align:right;font-size:11.5px;font-weight:700;color:var(--acc);background:linear-gradient(180deg,transparent,var(--acc-pale) 55%)}
+blockquote.q.more:hover::after{text-decoration:underline}
+blockquote.q.open{max-height:none}
+blockquote.q.open::after{content:'▴ 閉じる';position:static;display:block;padding:4px 0 0;background:none}
 blockquote.q+blockquote.q{margin-top:6px}
 .qbox{display:flex;flex-direction:column;gap:6px;margin:4px 0}
 .qbox .ql{font-size:13px;color:var(--sub)}
@@ -582,6 +586,7 @@ function render(){
   afterRender();
 }
 function afterRender(){
+  requestAnimationFrame(markQuotes);
   for(const lb of document.querySelectorAll('#list form.f label')){
     if(lb.closest('.seg')||lb.querySelector(':scope>.lb')) continue;
     const sp=document.createElement('span'); sp.className='lb';
@@ -847,7 +852,10 @@ function toast(msg,canUndo){
   t.querySelector('button').hidden=!canUndo;t.classList.add('show');
   clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),6000);
 }
-document.addEventListener('click',ev=>{const q=ev.target.closest('blockquote.q');if(q&&!ev.target.closest('a')) q.classList.toggle('open')});
+document.addEventListener('click',ev=>{const q=ev.target.closest('blockquote.q.more');if(q&&!ev.target.closest('a')) q.classList.toggle('open')});
+// 4行に収まらない引用文にだけ「押すと全文」の印を付ける
+function markQuotes(){document.querySelectorAll('blockquote.q:not(.open)').forEach(q=>{q.classList.remove('more');q.classList.toggle('more',q.scrollHeight>q.clientHeight+4)})}
+addEventListener('resize',()=>{clearTimeout(markQuotes.t);markQuotes.t=setTimeout(markQuotes,200)});
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-act]'); if(!b) return;
   const act=b.dataset.act;
