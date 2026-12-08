@@ -82,6 +82,10 @@ mark{background:hsl(50 90% 85%);color:inherit;border-radius:2px}
 @media (max-width:640px){.sub{display:none}.t{display:block}.dt{min-width:4.9em;font-size:12px}}
 /* 個別ページ */
 #work{padding:14px 0 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.topbar .back{margin:0}
+.editlink{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:2px 11px;text-decoration:none}
+.editlink:hover{background:var(--acc-pale)}
 .back{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--sub);text-decoration:none;margin-bottom:10px}
 .back:hover{color:var(--acc)}
 .wh{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;border-top:4px solid var(--acc)}
@@ -189,8 +193,17 @@ function cnt(id){const h=HAS[id]||[],lc=(LCNT&&LCNT.w[id])||[0,0];return [(h[2]|
 // 表紙画像は AniList のもの（大きさ：small／medium／large）
 const thumb=(id,size,map=THUMBS)=>map&&map[id]?`https://s4.anilist.co/file/anilistcdn/media/anime/cover/${size}/${map[id]}`:'';
 const cache={};
+// 編集のデータ（data/）は、編集画面で保存待ちのもの → 鍵があれば GitHub の最新 → 公開サイトの順に読む
+// （保存してすぐ個別ページに戻っても、新しい内容が出るように）
+function freshData(p){
+  try{const pend=JSON.parse(localStorage.getItem('arl-pending')||'{}');if(p in pend) return Promise.resolve(pend[p]==null?null:JSON.parse(pend[p]))}catch(e){}
+  let tok='';try{tok=(JSON.parse(localStorage.getItem('arl-cfg')||'{}')||{}).token||''}catch(e){}
+  if(!tok) return null;
+  return fetch(`https://api.github.com/repos/nzanke/anime-review-list/contents/${p}?t=${Date.now()}`,{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw+json'},cache:'no-store'})
+    .then(r=>r.status===404?null:r.ok?r.json():Promise.reject(r.status));
+}
 // 読み込み中のものも控えておき、同じファイルを二重に読まない
-const getJSON=(p,fresh)=>cache[p]||(cache[p]=fetch(p.startsWith('catalog/')?p+'?v='+CATV:p,{cache:fresh?'no-cache':'default'}).then(r=>{if(r.status===404) return null;if(!r.ok) throw new Error(r.status);return r.json()}).catch(e=>{delete cache[p];throw e}));
+const getJSON=(p,fresh)=>cache[p]||(cache[p]=((p.startsWith('data/')&&freshData(p))||fetch(p.startsWith('catalog/')?p+'?v='+CATV:p,{cache:fresh?'no-cache':'default'}).then(r=>{if(r.status===404) return null;if(!r.ok) throw new Error(r.status);return r.json()})).catch(e=>{delete cache[p];throw e}));
 
 /* ---------- 文字のゆれをそろえる（全角半角・大文字小文字・カタカナ／ひらがな・空白や記号） ---------- */
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・･\.,、。!?！？「」『』【】\[\]()（）〈〉〜~\-–—―:：;；'"’”/／]/g,'');
@@ -312,7 +325,7 @@ async function showWork(k,y,id){
   facts.push([ic('link')+'作品資料',extLinks(k,w.title,c?w.wiki:'',(malmap||{})[id])]);
   let tmap=THUMBS; if(!tmap||!tmap[id]){try{tmap=await getJSON(`catalog/thumbs/${k}/${y}.json`)||{}}catch(e){tmap={}}}
   const pt=thumb(id,'medium',tmap);
-  let h=`<a class="back" href="#">${ic('undo')}検索に戻る</a>
+  let h=`<div class="topbar"><a class="back" href="#">${ic('undo')}検索に戻る</a><a class="editlink" href="./edit.html#w/${k}/${y}/${encodeURIComponent(id)}" title="この作品の資料・レビュー・受賞歴を編集する">${ic('pen')}編集</a></div>
   <div class="wh${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<span class="kind">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${SOSHU[id]?'<span class="tag">総集編</span>':''}</span><h2>${esc(w.title)}</h2>
   <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
   const sec=(icon,name,list,fn)=>list.length?`<div class="sec"><h3>${ic(icon)}${name}<span class="n">${list.length}件</span></h3><ul>${list.map(fn).join('')}</ul></div>`:'';
