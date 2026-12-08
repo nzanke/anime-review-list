@@ -143,6 +143,8 @@ footer#credit{font-size:11px;color:var(--sub);padding:18px 14px 30px;line-height
 <symbol id="i-lib" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
 <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-blog" viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></symbol>
+
 <symbol id="i-wiki" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5.5 8.5l3 8 3.5-8 3.5 8 3-8" stroke-linejoin="round"/></symbol>
 <symbol id="i-mal" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><text x="12" y="15.6" text-anchor="middle" font-size="8.6" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor" stroke="none">MAL</text></symbol>
 
@@ -295,6 +297,14 @@ function rvLine(r){
   const src=r.type==='web'?`<span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>`:`<span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>`;
   return `<li class="it">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span> ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}</li>`;
 }
+// ブログ記事の見分け：ブログのサービスの住所か、サイト名に「ブログ」。編集で「ブログ記事」の印を付け外しすると、そちらを優先
+const BLOG_RE=/(^|\.)(hatenablog\.(com|jp)|hateblo\.jp|hatenadiary\.(com|jp|org)|d\.hatena\.ne\.jp|exblog\.jp|ameblo\.jp|note\.com|note\.mu|blog\.fc2\.com|fc2blog\.(net|us)|blog\.livedoor\.jp|livedoor\.blog|ldblog\.jp|blog\.jp|seesaa\.net|blog\.goo\.ne\.jp|jugem\.jp|cocolog-nifty\.com|blogspot\.com|wordpress\.com|tumblr\.com|muragon\.com|blog\.so-net\.ne\.jp)$/;
+function isBlog(r){
+  if(!r||(r.type||'ndl')!=='web') return false;
+  if(r.blog!==undefined) return !!r.blog;
+  let h=''; try{h=new URL(r.url,location.href).hostname}catch(e){}
+  return BLOG_RE.test(h)||/ブログ/.test(r.media||'');
+}
 function srLine(r){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
   let b='';
@@ -336,7 +346,7 @@ async function showWork(k,y,id){
   <div class="wh${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<span class="kind">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${SOSHU[id]?'<span class="tag">総集編</span>':''}</span><h2>${esc(w.title)}</h2>
   <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
   const sec=(icon,name,list,fn)=>list.length?`<div class="sec"><h3>${ic(icon)}${name}<span class="n">${list.length}件</span></h3><ul>${list.map(fn).join('')}</ul></div>`:'';
-  h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr,srLine)+sec('db','データベース',dbs,d=>`<li class="it dbr"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></li>`)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
+  h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr.filter(r=>!isBlog(r)),srLine)+sec('blog','ブログ',sr.filter(isBlog),srLine)+sec('db','データベース',dbs,d=>`<li class="it dbr"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></li>`)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
   if(!rv.length&&!sr.length&&!aw.length) h+='<div class="none">まだ記事は登録されていません。</div>';
   el.innerHTML=h;
   document.title=w.title+'｜アニメレビュー索引';

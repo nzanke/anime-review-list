@@ -233,6 +233,8 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-blog" viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></symbol>
+
 <symbol id="i-wiki" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5.5 8.5l3 8 3.5-8 3.5 8 3-8" stroke-linejoin="round"/></symbol>
 <symbol id="i-mal" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><text x="12" y="15.6" text-anchor="middle" font-size="8.6" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor" stroke="none">MAL</text></symbol>
 
@@ -603,7 +605,16 @@ function worksHtml(k,y,ws){
 // 記事の日付：ネット記事は年月日、紙媒体は年
 const artKey=r=>r.date||(r.year?r.year+'-99':'9999');
 const fmtDate=r=>r.date?r.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):(r.year||'');
-const ART={rv:{name:'レビュー',icon:'doc'},sr:{name:'資料',icon:'lib'}};
+const ART={rv:{name:'レビュー',icon:'doc'},sr:{name:'資料',icon:'lib'},bl:{name:'ブログ',icon:'blog'}};
+// ブログ記事の見分け：ブログのサービスの住所か、サイト名に「ブログ」。編集で「ブログ記事」の印を付け外しすると、そちらを優先
+const BLOG_RE=/(^|\.)(hatenablog\.(com|jp)|hateblo\.jp|hatenadiary\.(com|jp|org)|d\.hatena\.ne\.jp|exblog\.jp|ameblo\.jp|note\.com|note\.mu|blog\.fc2\.com|fc2blog\.(net|us)|blog\.livedoor\.jp|livedoor\.blog|ldblog\.jp|blog\.jp|seesaa\.net|blog\.goo\.ne\.jp|jugem\.jp|cocolog-nifty\.com|blogspot\.com|wordpress\.com|tumblr\.com|muragon\.com|blog\.so-net\.ne\.jp)$/;
+function isBlog(r){
+  if(!r||(r.type||'ndl')!=='web') return false;
+  if(r.blog!==undefined) return !!r.blog;
+  let h=''; try{h=new URL(r.url,location.href).hostname}catch(e){}
+  return BLOG_RE.test(h)||/ブログ/.test(r.media||'');
+}
+
 const SRT={web:['ネット記事','globe'],book:['書籍・雑誌','book'],ndl:['NDL','lib']};
 function srLine(r,i,n){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
@@ -622,13 +633,16 @@ function srLine(r,i,n){
 }
 function artSection(w,t){
   loadLinks(w.id);
-  const A=ART[t], list=mergedList(w,kind,w._y,t);
-  if(t==='sr'&&!list.length&&!editMode) return '';
+  // ブログ欄は資料の中のブログ記事を分けて出したもの（入れ物は資料と同じ）
+  const blog=t==='bl', A=ART[t], st=blog?'sr':t;
+  let list=mergedList(w,kind,w._y,st);
+  if(st==='sr') list=list.filter(r=>isBlog(r)===blog);
+  if(st==='sr'&&!list.length&&!editMode) return '';
   let h=`<h3>${ic(A.icon)}${A.name}</h3><ul>`;
   if(!list.length) h+='<li class="empty">まだありません</li>';
   list.forEach((r,i)=>{
-    if(editing&&editing.t===t&&editing.id===r.id){h+='<li>'+rvForm(editing)+'</li>';return}
-    if(t==='sr'){h+=srLine(r,i,list.length);return}
+    if(editing&&editing.t===st&&editing.id===r.id){h+='<li>'+rvForm(editing)+'</li>';return}
+    if(st==='sr'){h+=srLine(r,i,list.length);return}
     const ti=`「${esc(r.title)}」`;
     const src=r.type==='web'
       ? `<span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>`
@@ -637,7 +651,7 @@ function artSection(w,t){
     h+=`<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic(t==='iv'?'mic':'person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span>${r.inter?` <span class="au"><span class="ico">${ic('person')}</span>聞き手：${esc(r.inter)}</span>`:''} ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="${t}" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="${t}" data-dir="1" title="下へ"${i===list.length-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="${t}" title="${A.name}を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="${t}" title="${A.name}を削除">${ic('trash')}</button></span></li>`;
   });
   h+='</ul>';
-  h+= editing&&editing.t===t&&editing.isNew&&editing.w===w.id ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${t}">${ic('plus')}${A.name}を追加</button>`;
+  h+= editing&&editing.t===st&&editing.isNew&&editing.w===w.id&&(st!=='sr'||!!editing.blog===blog) ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${st}"${blog?' data-blog="1"':''}>${ic('plus')}${A.name}を追加</button>`;
   return h;
 }
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
@@ -668,7 +682,7 @@ function workBody(w,y){
   h+=`<div class="info">${info.join('')}</div>`;
   h+=extH;
   // 作品の独立した個別ページ（検索ページ）へ
-  h+=artSection(w,'rv')+artSection(w,'sr');
+  h+=artSection(w,'rv')+artSection(w,'sr')+artSection(w,'bl');
   if(aw.length||editMode){
     h+=`<h3>${ic('trophy')}受賞歴</h3><ul>`;
     if(!aw.length) h+='<li class="empty">まだありません</li>';
@@ -698,6 +712,7 @@ function rvForm(e){
     const t=(e.v&&e.v.type)||'ndl', sh=(...ks)=>ks.includes(t)?'':' hidden';
     return `<form class="f" data-form="sr">
   <div class="seg">${Object.entries(SRT).map(([k,[n,i]])=>`<label><input type="radio" name="type" value="${k}"${t===k?' checked':''}>${ic(i)}${n}</label>`).join('')}</div>
+  <label class="chk" data-k="web"${sh('web')}><input type="checkbox" name="blog" value="1"${isBlog(Object.assign({type:'web'},e.v||{}))||e.blog?' checked':''}>ブログ記事（ブログ欄に出す）</label>
   <label>${ic('link')}URL<input type="url" name="url" data-req="ndl" placeholder="${t==='ndl'?'必須 https://dl.ndl.go.jp/pid/…':'https://（ネット記事は貼ると題名などを自動で入れます）'}" value="${val(e,'url')}"${t==='ndl'?' required':''}></label>
   <label data-k="ndl"${sh('ndl')} class="tall">引用表示<textarea name="cite" rows="3" placeholder="NDLの「引用」をそのまま貼ると、下の欄に自動で分けて入れます"></textarea></label>
   <label>${ic('person')}著者名<input type="text" name="author" placeholder="任意" value="${val(e,'author')}"></label>
@@ -779,9 +794,11 @@ document.addEventListener('click',async ev=>{
       editing=null; markDirty(kind,c.y); render(); toast(`「${c.w.title}」を一覧から外しました`,true); break;
     }
     case 'unhide': {const u=ud(kind,b.dataset.y);u.hide=u.hide.filter(x=>x!==b.dataset.id);markDirty(kind,b.dataset.y);render();break}
-    case 'addArt': editing={t:b.dataset.t,isNew:true,w:c.id,y:c.y,v:{}}; openSet.add('w-'+c.id); render(); break;
+    case 'addArt': editing={t:b.dataset.t,isNew:true,w:c.id,y:c.y,v:b.dataset.blog?{type:'web',blog:1}:{},blog:!!b.dataset.blog}; openSet.add('w-'+c.id); render(); break;
     case 'moveArt': {
-      const t=b.dataset.t||'sr', s=materialize(kind,c.y,c.id,t), id=b.closest('[data-r]').dataset.r, i=s[t].findIndex(r=>r.id===id), j=i+(+b.dataset.dir);
+      const t=b.dataset.t||'sr', s=materialize(kind,c.y,c.id,t), id=b.closest('[data-r]').dataset.r, i=s[t].findIndex(r=>r.id===id);
+      let j=i+(+b.dataset.dir);
+      if(t==='sr'&&i>=0) while(j>=0&&j<s[t].length&&isBlog(s[t][j])!==isBlog(s[t][i])) j+=(+b.dataset.dir);
       if(i<0||j<0||j>=s[t].length) break;
       [s[t][i],s[t][j]]=[s[t][j],s[t][i]];
       markDirty(kind,c.y); render(); break;
@@ -875,6 +892,7 @@ document.addEventListener('submit',async ev=>{
       for(const k of keep) if(fd[k]) r[k]=fd[k];
       if(t==='web'&&fd.date){r.date=fd.date;r.year=+fd.date.slice(0,4)}
       if(t!=='web'&&fd.year) r.year=+fd.year;
+      if(t==='web'){const want=!!fd.blog, auto=isBlog(Object.assign({},r,{blog:undefined})); if(want!==auto) r.blog=want?1:0}
       const L=s.sr; if(e.v&&e.v.src) r.src=e.v.src;
       if(e.isNew) L.push(r); else{const i=L.findIndex(x=>x.id===e.id); if(i>=0) L[i]=r; else L.push(r)}
     }else if(f.dataset.form==='art'){
