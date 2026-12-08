@@ -62,10 +62,14 @@ header h1 a{text-decoration:none}
 .th svg{width:14px;height:14px;opacity:.6}
 .row{padding-top:5px!important;padding-bottom:5px!important}
 .len{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:4px;font-size:11px;font-weight:700;border:1px solid var(--movie);color:var(--movie);line-height:1}
-.len.l長{background:var(--movie);color:#fff}.len.l中{background:var(--movie-pale)}.len.ext{display:inline-flex;align-items:center;gap:3px;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:0 4px 4px 0;text-decoration:none;color:var(--sub);white-space:nowrap}
-.ext:hover{border-color:var(--acc);color:var(--acc)}
+.len.l長{background:var(--movie);color:#fff}.len.l中{background:var(--movie-pale)}.len.none{border-color:transparent}
+.ext{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;border:1.5px solid var(--acc);background:var(--acc-pale);color:var(--acc);border-radius:8px;padding:5px 13px;margin:0 6px 6px 0;text-decoration:none;white-space:nowrap}
+.ext:hover{background:var(--acc);color:#fff}
+.ext svg{width:14px;height:14px}
+.extrow{margin:10px 0 0}
+.wh.hasp>.extrow{grid-column:1/-1!important}
+.extrow .gl{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}
 blockquote.q{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--acc-pale);font-size:14px;line-height:1.75;white-space:pre-wrap;border-radius:0 6px 6px 0}
-.none{border-color:transparent}
 .kd{flex:none;color:var(--movie)}.kd.tv{color:var(--tv)}
 .dt{flex:none;color:var(--sub);font-size:13px;min-width:5.6em}
 .t{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px}
@@ -322,12 +326,12 @@ async function showWork(k,y,id){
   if(w.min) facts.push([ic('clock')+'上映時間',`${w.min}分（${lenCls(w.min)}）`]);
   if(w.dir) facts.push([ic('mega')+'監督',esc(w.dir)]);
   if(w.studio&&w.studio!=='-') facts.push([ic('studio')+'制作',esc(w.studio)]);
-  facts.push([ic('link')+'作品資料',extLinks(k,w.title,c?w.wiki:'',(malmap||{})[id])]);
+  const extH=`<div class="extrow"><span class="gl">作品資料</span>${extLinks(k,w.title,c?w.wiki:'',(malmap||{})[id])}</div>`;
   let tmap=THUMBS; if(!tmap||!tmap[id]){try{tmap=await getJSON(`catalog/thumbs/${k}/${y}.json`)||{}}catch(e){tmap={}}}
   const pt=thumb(id,'medium',tmap);
   let h=`<div class="topbar"><a class="back" href="#">${ic('undo')}検索に戻る</a><a class="editlink" href="./edit.html#w/${k}/${y}/${encodeURIComponent(id)}" title="この作品の資料・レビュー・受賞歴を編集する">${ic('pen')}編集</a></div>
   <div class="wh${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<span class="kind">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${SOSHU[id]?'<span class="tag">総集編</span>':''}</span><h2>${esc(w.title)}</h2>
-  <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
+  <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${extH}</div>`;
   const sec=(icon,name,list,fn)=>list.length?`<div class="sec"><h3>${ic(icon)}${name}<span class="n">${list.length}件</span></h3><ul>${list.map(fn).join('')}</ul></div>`:'';
   h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr,srLine)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
   if(!rv.length&&!sr.length&&!aw.length) h+='<div class="none">まだ記事は登録されていません。</div>';
