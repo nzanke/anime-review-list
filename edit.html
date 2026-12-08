@@ -684,6 +684,7 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   L.push({i:'kinenote',t:title,s:'KINENOTE',u:x.k?'https://www.kinenote.com/main/public/cinema/detail.aspx?cinema_id='+x.k:lucky(title,'kinenote.com/main/public/cinema')});
   L.push({i:'sakuhin',t:title,s:'作品DB',u:lucky(title,'sakuhindb.com/janime')});
   if(y&&+y<=1979) L.push({i:'animemorial',t:title,s:'アニメモリアル',u:lucky(title,'animemorial.net/ja')});   // 1950〜70年代の作品のサイト
+  if(y&&+y<=1977) L.push({i:'eigashi',t:title,s:'ウェブ版『日本アニメーション映画史』',u:lucky(title,'nihon-animation-eigashi.com')});   // 元の本は1977年までを扱う
   L.push({i:'keyframe',t:title,s:'Keyframe Staff List',u:lucky(title,'keyframe-staff-list.com')});
   L.push({i:'staffdb',t:title,s:'アニメスタッフデータベース',u:lucky(title,'seesaawiki.jp/w/radioi_34/d')});
   if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース',u:lucky(title,'db.eiren.org/contents')});
