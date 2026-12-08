@@ -50,7 +50,12 @@ document.getElementById('prev').onclick=()=>{page--;draw();scrollTo(0,0)};
 document.getElementById('next').onclick=()=>{page++;draw();scrollTo(0,0)};
 async function gh(method,path,body){const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});if(!r.ok&&!(method==='GET'&&r.status===404))throw new Error(r.status);return r.status===404?null:r.json()}
 document.getElementById('save').onclick=async()=>{
-  if(!cfg.token){st('編集画面で「保存の設定」をしてから押してください',1);return}
+  if(!cfg.token){
+    // 鍵がないときは、選んだ内容をコピーして Claude に貼ってもらう（Claude が保存する）
+    const out={};ITEMS.slice(0,(page+1)*50).forEach(i=>out[i.id]=pick[i.id]);
+    const txt='AniList の確認結果を保存して\n'+JSON.stringify(out);
+    try{await navigator.clipboard.writeText(txt);st('コピーしました。Claude との会話にそのまま貼ってください')}catch(e){prompt('この文をコピーして Claude に貼ってください',txt)}
+    return}
   st('保存中…');
   try{
     const f=await gh('GET','/contents/data/anilist-decisions.json?ref=main&t='+Date.now());
@@ -64,6 +69,7 @@ document.getElementById('save').onclick=async()=>{
   }catch(e){st('保存できませんでした（'+e.message+'）',1)}
 };
 (async()=>{
+  if(!cfg.token) document.getElementById('save').textContent='決定をコピー（Claude に貼る）';
   try{
     const [u,d]=await Promise.all([fetch('data/anilist-unsure.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]),fetch('data/anilist-decisions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{})]);
     DEC=d||{}; ITEMS=(u||[]).filter(i=>!(i.id in DEC)&&i.cands.length);
