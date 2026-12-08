@@ -36,7 +36,9 @@ def collect(props):
     path = os.path.join(ROOT, 'data', 'wikidata-ids.json')
     out = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
     for p in props:
-        q = f'''SELECT ?t ?v WHERE {{ ?i wdt:{p} ?v . ?a schema:about ?i ; schema:isPartOf <https://ja.wikipedia.org/> ; schema:name ?t . }}'''
+        # --anime のときはアニメの作品（種類・ジャンルがアニメ、または MyAnimeList の番号あり）に絞る。実写も含む大きな項目は答えが途中で切れるため
+        an = '''{ ?i wdt:P31 ?t0 . VALUES ?t0 { wd:Q202866 wd:Q20650540 wd:Q581714 wd:Q1107 wd:Q17175676 wd:Q63952888 wd:Q100269041 } } UNION { ?i wdt:P136 ?g0 . VALUES ?g0 { wd:Q202866 wd:Q1107 wd:Q11425 } } UNION { ?i wdt:P4086 [] }''' if ANIME else ''
+        q = f'''SELECT ?t ?v WHERE {{ ?i wdt:{p} ?v . {an} ?a schema:about ?i ; schema:isPartOf <https://ja.wikipedia.org/> ; schema:name ?t . }}'''
         d = get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q))
         n = 0
         for b in d['results']['bindings']:
@@ -71,4 +73,6 @@ def labels(props):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
+    ANIME = '--anime' in a
+    a = [x for x in a if x != '--anime']
     find() if a == ['--find'] else labels(a[1:]) if a[:1] == ['--labels'] else collect(a)
