@@ -202,6 +202,12 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 .src .ico img.fav{width:14px;height:14px;vertical-align:-2px;border-radius:2px;margin-right:3px}
 .dbr .dbi{display:inline-flex;align-items:center;margin-right:6px;vertical-align:-1px}
 .dbr .dbi img.fav{margin:0}
+.dbfold>summary{list-style:none;cursor:pointer}
+.dbfold>summary::-webkit-details-marker{display:none}
+.dbfold>summary h3{display:flex;align-items:center;gap:5px}
+.dbfold>summary h3::after{content:'▸';margin-left:4px;color:var(--sub);font-size:11px}
+.dbfold[open]>summary h3::after{content:'▾'}
+.dbfold>summary h3 .n{font-weight:400;color:var(--sub);font-size:11px;margin-left:2px}
 </style>
 </head>
 <body>
@@ -719,7 +725,9 @@ function workBody(w,y){
     h+='</ul>';
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
   }
-  h+=`<h3>${ic('db')}作品データベース</h3><ul>`+dbs.map(d=>`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
+  {const L=`<ul>`+dbs.map(d=>`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
+  // 年表では長いので折りたたむ（個別ページでは開いたまま）
+  h+=SINGLE?`<h3>${ic('db')}作品データベース</h3>`+L:`<details class="dbfold"><summary><h3>${ic('db')}作品データベース<span class="n">${dbs.length}</span></h3></summary>${L}</details>`;}
   return h+'</div>';
 }
 
