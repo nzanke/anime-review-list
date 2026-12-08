@@ -631,6 +631,7 @@ function rvForm(e){
     return `<form class="f" data-form="sr">
   <div class="seg">${Object.entries(SRT).map(([k,[n,i]])=>`<label><input type="radio" name="type" value="${k}"${t===k?' checked':''}>${ic(i)}${n}</label>`).join('')}</div>
   <label>${ic('link')}URL<input type="url" name="url" data-req="ndl" placeholder="${t==='ndl'?'必須 https://dl.ndl.go.jp/pid/…':'https://（ネット記事は貼ると題名などを自動で入れます）'}" value="${val(e,'url')}"${t==='ndl'?' required':''}></label>
+  <label data-k="ndl"${sh('ndl')} class="tall">引用表示<textarea name="cite" rows="3" placeholder="NDLの「引用」をそのまま貼ると、下の欄に自動で分けて入れます"></textarea></label>
   <label>${ic('person')}著者名<input type="text" name="author" placeholder="任意" value="${val(e,'author')}"></label>
   <label><span data-tl>${t==='ndl'?'記事名':'タイトル'}</span><input type="text" name="title" data-req="web book" placeholder="${t==='ndl'?'任意（「」で囲んで表示）':''}" value="${val(e,'title')}"${t==='ndl'?'':' required'}></label>
   <label data-k="ndl"${sh('ndl')}>${ic('book')}書籍名<input type="text" name="book" data-req="ndl" placeholder="必須（『』で囲んで表示）" value="${val(e,'book')}"${t==='ndl'?' required':''}></label>
@@ -842,6 +843,37 @@ document.addEventListener('toggle',ev=>{
     if(closedOther){const el=document.querySelector(`details.dec[data-id="${id}"]`); if(el&&el.getBoundingClientRect().top<0) el.scrollIntoView({block:'start'})}
   }
 },true);
+/* NDL の引用表示を分けて各欄に入れる
+   例：森卓也 著『アニメーション入門』,美術出版社,1966. 国立国会図書館デジタルコレクション https://dl.ndl.go.jp/pid/2510618 (参照 2026-12-08)
+   雑誌：森卓也「…」『映画評論』22(3),映画出版社,1965-03, p.12-15. 国立国会図書館デジタルコレクション https://… */
+function parseNdlCite(txt){
+  const t=txt.replace(/\s+/g,' ').trim(), out={};
+  const u=t.match(/https?:\/\/dl\.ndl\.go\.jp\/\S+/); if(u) out.url=u[0].replace(/[).,]+$/,'');
+  let head=t.split(/\.?\s*国立国会図書館デジタルコレクション/)[0].replace(/\.\s*$/,'');
+  const book=head.match(/『([^』]+)』/); if(book) out.book=book[1];
+  const pre=book?head.slice(0,book.index):head, rest=book?head.slice(book.index+book[0].length):'';
+  const art=pre.match(/「(.+)」\s*$/); if(art) out.title=art[1];
+  let au=(art?pre.slice(0,art.index):pre).trim();
+  au=au.replace(/\s*(著|編|訳|監修|編著|著・編|作|文|画|述)$/,'').replace(/[，,]\s*$/,'').trim();
+  if(au) out.author=au;
+  // 書名のあと：「巻号,出版社,年, p.ページ」の並び
+  const parts=rest.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+  // 発行年の直前が出版社。それより前（上巻・巻号など）は書名に添え、後ろの p.〜 はページ
+  const yi=parts.findIndex(x=>/^\d{4}(?:[-.]\d{1,2}){0,2}$/.test(x));
+  if(yi>=0){out.year=parts[yi].slice(0,4); if(yi>0) out.publisher=parts[yi-1];}
+  const before=yi>=0?parts.slice(0,Math.max(0,yi-1)):parts.slice(0,-1), after=yi>=0?parts.slice(yi+1):[];
+  if(yi<0&&parts.length) out.publisher=parts[parts.length-1];
+  for(const x of after){const m=x.match(/^p+\.?\s*(.+)$/i); if(m) out.pages=m[1]}
+  if(before.length&&out.book) out.book+=' '+before.join(' ');
+  return out;
+}
+document.addEventListener('input',ev=>{
+  const c=ev.target; if(c.name!=='cite'||!c.form) return;
+  const f=c.form, d=parseNdlCite(c.value), got=[];
+  const names={author:'著者名',title:'記事名',book:'書名',publisher:'出版社',year:'発行年',pages:'ページ',url:'URL'};
+  for(const k in names){const x=f.querySelector(`[name=${k}]`); if(x&&d[k]){x.value=d[k];got.push(names[k])}}
+  metaNote(f,got.length?`読み取りました：${got.join('・')}（違っていたら直してください）`:'読み取れませんでした。各欄に手で入れてください');
+});
 /* ネット記事：URL を入れると題名・サイト名・著者・日付を自動で入れる（Microlink の無料枠。空いている欄だけ埋める） */
 let metaTimer=null;
 document.addEventListener('input',ev=>{
