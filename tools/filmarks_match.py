@@ -86,4 +86,5 @@ def main():
     print('結び付いた', len(found), '（テレビ', tv, '・映画', mv, '）　迷う', len(unsure), '　台帳', len(rows))
 
 
-main()
+if __name__ == '__main__':
+    main()

@@ -8,7 +8,16 @@ import glob, json, os, shutil
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = lambda *a: os.path.join(ROOT, *a)
 KEY = {'P2465': 'a', 'P7222': 'e', 'P13904': 'f', 'P4086': 'm'}
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from filmarks_match import norm
 W = json.load(open(P('data', 'wikidata-ids.json'), encoding='utf-8'))
+# 記事名で結び付かない作品は、Wikidata の日本語の題名（全角半角などの違いは無視）と公開年（前後1年）が一致し、候補が1つのときだけ
+LB = {}
+if os.path.exists(P('data', 'wikidata-labels.json')):
+    for l, y, ids in json.load(open(P('data', 'wikidata-labels.json'), encoding='utf-8')):
+        LB.setdefault(norm(l), []).append((y, ids))
+nl = 0
 if os.path.isdir(P('catalog', 'ext')):
     shutil.rmtree(P('catalog', 'ext'))
 n = 0
@@ -17,11 +26,15 @@ for k in ['movie', 'tv']:
         out = {}
         for r in json.load(open(f, encoding='utf-8')):
             wk = r[6] if len(r) > 6 and r[6] else r[1]
-            if '#' in wk or wk not in W:
+            if '#' not in wk and wk in W:
+                out[r[0]] = {KEY[p]: v for p, v in W[wk].items() if p in KEY}
                 continue
-            out[r[0]] = {KEY[p]: v for p, v in W[wk].items() if p in KEY}
+            y = int(r[2][:4]) if len(r) > 2 and str(r[2])[:4].isdigit() else int(os.path.basename(f)[:4])
+            c = [ids for yy, ids in LB.get(norm(r[1]), []) if yy is not None and abs(yy - y) <= 1]
+            if len(c) == 1:
+                out[r[0]] = {KEY[p]: v for p, v in c[0].items() if p in KEY}; nl += 1
         if out:
             os.makedirs(P('catalog', 'ext', k), exist_ok=True)
             json.dump(out, open(P('catalog', 'ext', k, os.path.basename(f)), 'w', encoding='utf-8'), separators=(',', ':'))
             n += len(out)
-print('結び付いた作品', n)
+print('結び付いた作品', n, '（うち題名と年で', nl, '）')
