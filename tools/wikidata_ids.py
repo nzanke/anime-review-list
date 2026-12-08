@@ -48,7 +48,9 @@ def labels(props):
     # 記事名で結び付かない作品のため、日本語の題名と最初の公開年も集める → data/wikidata-labels.json [[題名, 年, {プロパティ: 番号}], …]
     items = {}
     for p in props:
-        q = f'''SELECT ?i ?l ?d ?v WHERE {{ ?i wdt:{p} ?v . ?i rdfs:label ?l . FILTER(LANG(?l)="ja") OPTIONAL {{ ?i wdt:P577 ?d }} }}'''
+        # アニメの作品だけ（種類がアニメ映画・アニメのテレビ番組など、またはジャンルがアニメ）。実写も含む大きな項目は答えが途中で切れるため
+        an = '''{ ?i wdt:P31 ?t . VALUES ?t { wd:Q202866 wd:Q20650540 wd:Q581714 wd:Q1107 wd:Q17175676 wd:Q63952888 wd:Q100269041 } } UNION { ?i wdt:P136 ?g . VALUES ?g { wd:Q202866 wd:Q1107 wd:Q11425 } }'''
+        q = f'''SELECT ?i ?l ?d ?v WHERE {{ ?i wdt:{p} ?v . {an} ?i rdfs:label ?l . FILTER(LANG(?l)="ja") OPTIONAL {{ ?i wdt:P577 ?d }} }}'''
         d = get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q))
         for b in d['results']['bindings']:
             it = items.setdefault(b['i']['value'], {'l': b['l']['value'], 'y': None, 'p': {}})
