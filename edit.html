@@ -147,6 +147,7 @@ form.f .seg input{margin:0}
 form.f textarea{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:5px;background:#fff;font:inherit;font-size:14px;line-height:1.6;resize:vertical}
 form.f label.tall{align-items:start}
 .ext{display:inline-flex;align-items:center;gap:3px;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:0 4px 4px 0;text-decoration:none;color:var(--sub);white-space:nowrap}
+.ext.page{border-color:var(--acc);color:var(--acc);font-weight:700}
 .ext:hover{border-color:var(--acc);color:var(--acc)}
 blockquote.q{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--acc-pale);font-size:14px;line-height:1.75;white-space:pre-wrap;border-radius:0 6px 6px 0}
 .exts{margin:2px 0 4px}
@@ -601,6 +602,8 @@ function workBody(w,y){
   if(w.title!==w.orig) info.push(`<span title="台帳の題名">台帳：${esc(w.orig)}</span>`);
   h+=`<div class="info">${info.join('')}</div>`;
   h+=extH;
+  // 作品の独立した個別ページ（検索ページ）へ
+  h=h.replace('<div class="exts">',`<div class="exts"><a class="ext page" href="./search.html#/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a>`);
   h+=artSection(w,'rv')+artSection(w,'sr');
   if(aw.length||editMode){
     h+=`<h3>${ic('trophy')}受賞歴</h3><ul>`;
