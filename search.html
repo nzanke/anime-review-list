@@ -196,7 +196,7 @@ const lenCls=m=>m<30?'短編':m<60?'中編':'長編';
 const kindOf=id=>id[0]==='f'?'movie':'tv';
 const OPT=Object.assign({fTitle:true,fDir:false,fStudio:false,movie:true,tv:true,onlyArt:false,soshu:true},LS.get('arv-opts',{}));
 // 台帳・表紙を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261208-2013';
+const CATV='20261208-2037';
 let TITLES=null, STAFF=null, HAS={}, SOSHU={}, THUMBS=null;
 let LCNT=null;   // インタビュー検索から取り込んだ記事の件数 {w:{作品ID:[インタビュー,レビュー]}}（links/count.json）
 // 作品ごとの件数：手で入れた記事（has.json）＋取り込み記事−年表で削除した取り込み記事
