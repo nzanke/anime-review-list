@@ -1,0 +1,22 @@
+name: ページの形を調べる
+on:
+  workflow_dispatch:
+    inputs:
+      urls: {description: 'URL（空白区切り）', required: true}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in ${{ inputs.urls }}; do
+            echo "===== $u"
+            curl -sL -m 30 -A "Mozilla/5.0" -w '\n[status %{http_code} final %{url_effective}]\n' "$u" -o page.html; tail -c 200 page.html >/dev/null
+            python3 - <<'P'
+          import re
+          s=open('page.html','rb').read().decode('utf-8','replace')
+          if len(s)<50: s=open('page.html','rb').read().decode('shift_jis','replace')
+          print('長さ',len(s)); print(re.findall(r'<title>.*?</title>',s,re.S)[:1])
+          for f in re.findall(r'<form.*?</form>',s,re.S|re.I)[:4]: print('FORM',re.sub(r'\s+',' ',f)[:1500])
+          print('LINKS',sorted(set(re.findall(r'href="([^"]+)"',s)))[:80])
+          P
+          done
