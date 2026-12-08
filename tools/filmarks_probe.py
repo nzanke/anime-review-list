@@ -23,4 +23,6 @@ for u in sys.argv[1:]:
     print('  ジャンルのうちアニメ', [x for x in g if 'アニメ' in x[1]])
     print('  年の絞り込みらしいリンク', sorted(set(re.findall(r'href="(/list/[^"]*(?:year|19\d\d|20\d\d)[^"]*)"', h)))[:15])
     print('  製作年の表示', re.findall(r'(\d{4})年製作の映画', h)[:8])
+    print('  件数の表示', re.findall(r'([\d,]+)\s*件', h)[:5], ' 最後のページ', max([int(x) for x in re.findall(r'[?&]page=(\d+)', h)] or [0]))
+    print('  題名と製作年', re.findall(r'<h3 class="p-content-cassette__title">([^<]+)</h3>\s*(?:<[^>]+>\s*)*?<span[^>]*>\((\d{4})年製作の映画\)', h)[:6])
     for m in re.findall(r'<h3 class="p-content-cassette__title">([^<]+)</h3>', h)[:5]: print('  題名', m)
