@@ -1,0 +1,14 @@
+name: Filmarksの一覧を確かめる
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: '読むURL（空白区切り）'
+        required: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/filmarks_probe.py ${{ github.event.inputs.args }}
