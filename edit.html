@@ -153,12 +153,18 @@ form.f label.tall{align-items:start}
 .single-head .poster{width:84px;border-radius:6px;box-shadow:0 1px 4px hsl(222 20% 40%/.25);flex:none}
 .single-head h2{font-size:20px;margin:2px 0 4px;line-height:1.4}
 .single-head .kindl{font-size:12px;color:var(--acc);font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.single-head .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:4px 0 6px;font-size:14px}
+.single-head .facts dt{color:var(--sub);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.single-head .facts dd{margin:0}
+body.single .wbody>.info{display:none}
+body.single .wbody{border-top:0}
+.credit{font-size:11px;color:var(--sub);margin:24px 0 10px;border-top:1px solid var(--line);padding-top:10px}
 .single-head .hint{font-size:12px;color:var(--sub)}
 .back{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--sub);text-decoration:none;margin:10px 0 2px}
 .back:hover{color:var(--acc)}
 body.single .work.single{border:0;background:none}
 body.single .work.single .wbody{padding:0}
-body.single .ext.page{display:none}
+body.single .ext.page,body.single .exts{display:none}
 .ext.page{background:#fff}
 .ext:hover{background:var(--acc);color:#fff}
 blockquote.q{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--acc-pale);font-size:14px;line-height:1.75;white-space:pre-wrap;border-radius:0 6px 6px 0}
@@ -467,19 +473,28 @@ let SINGLE=null;
 const parseSingle=()=>{const m=location.hash.match(/^#w\/(movie|tv)\/(\d{4})\/(.+)$/);return m?{k:m[1],y:m[2],id:decodeURIComponent(m[3])}:null};
 const THY={};
 function singleHtml(){
-  const {k,y,id}=SINGLE, key=k+'/'+y, page=`./search.html#/${k}/${y}/${encodeURIComponent(id)}`;
-  const back=`<a class="back" href="${page}">${ic('undo')}個別ページに戻る（閲覧）</a>`;
+  const {k,y,id}=SINGLE, key=k+'/'+y;
+  const back=`<a class="back" href="./search.html" data-act="goBack">${ic('undo')}戻る</a>`;
   if(!(CAT[key]&&UD[key])){loadYear(k,y);return back+'<div class="loading">読み込み中…</div>'}
   const ss=showSoshu; showSoshu=true; const w=works(k,y).find(x=>x.id===id); showSoshu=ss;
   if(!w) return back+'<div class="notice">作品が見つかりませんでした</div>';
   if(THY[key]===undefined){THY[key]={};fetch(`catalog/thumbs/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{THY[key]=d||{};if(THY[key][id]) render()}).catch(()=>{})}
   const pt=THY[key][id]?`https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/${THY[key][id]}`:'';
   openSet.add('w-'+id);
-  return back+`<div class="single-head${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<div><span class="kindl">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${w.soshu?'<span class="tag so">総集編</span>':''}</span><h2>${esc(w.title)}</h2>${editMode?'':'<div class="hint">右上の鉛筆の印で編集できます</div>'}</div></div>`
-    +`<ul class="works"><li><details class="work single" open data-id="w-${w.id}" data-w="${w.id}" data-y="${y}"><summary hidden></summary>${workBody(w,y)}</details></li></ul>`;
+  return back+`<div class="single-head${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<div><span class="kindl">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${w.soshu?'<span class="tag so">総集編</span>':''}</span><h2>${esc(w.title)}</h2>${factsHtml(k,y,w)}${editMode?'':'<div class="hint">右上の鉛筆の印で、資料・レビュー・受賞歴を編集できます</div>'}</div></div>`
+    +`<ul class="works"><li><details class="work single" open data-id="w-${w.id}" data-w="${w.id}" data-y="${y}"><summary hidden></summary>${workBody(w,y)}</details></li></ul><p class="credit">表紙画像は AniList の API を使って表示しています。作品のデータは日本語版ウィキペディアをもとにしています。</p>`;
+}
+function factsHtml(k,y,w){
+  const m=(w.md||'').match(/^(\d+)(?:-(\d+))?/);
+  const F=[[ic('cal')+(k==='tv'?'放送開始':'公開'),y+'年'+(m?(+m[1])+'月'+(m[2]?(+m[2])+'日':''):'')+(k==='tv'&&w.cour?`（${w.cour}クール）`:'')]];
+  if(w.min) F.push([ic('clock')+'上映時間',`${w.min}分（${lenCls(w.min)}）`]);
+  if(w.dir) F.push([ic('mega')+'監督',esc(w.dir)]);
+  if(w.studio&&w.studio!=='-') F.push([ic('studio')+'制作',esc(w.studio)]);
+  return `<dl class="facts">${F.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
 }
 function enterSingle(sg){
   SINGLE=sg; kind=sg.k;
+  document.querySelectorAll('.ptabs a').forEach(x=>x.removeAttribute('aria-current'));   // 個別ページは検索・年表のどちらでもない
   document.body.classList.toggle('k-tv',sg.k==='tv'); document.body.classList.add('single');
   $('#home').hidden=true; $('#list').hidden=false; $('#tabs').hidden=true;
   render();
@@ -639,7 +654,7 @@ function workBody(w,y){
   loadMal(kind,y);
   loadFm(kind,y);
   const dbs=dbItems(kind,w.orig||w.title,w.added?'':w.wiki,(MAL[kind+'/'+y]||{})[w.id],(FM[kind+'/'+y]||{})[w.id]);
-  const extH=`<div class="exts"><a class="ext page" href="./search.html#/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a></div>`;
+  const extH=`<div class="exts"><a class="ext page" href="./edit.html#w/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a></div>`;
   if(w.dir) info.push(`<span title="監督">${ic('mega')}${esc(w.dir)}</span>`);
   if(w.title!==w.orig) info.push(`<span title="台帳の題名">台帳：${esc(w.orig)}</span>`);
   h+=`<div class="info">${info.join('')}</div>`;
@@ -727,6 +742,7 @@ document.addEventListener('click',async ev=>{
   const c=ctx(b);
   switch(act){
     case 'kind': editing=null; setKind(b.dataset.k); break;
+    case 'goBack': if(document.referrer.includes('/search.html')&&history.length>1){ev.preventDefault();history.back()} break;
     case 'edit':
       editMode=!editMode; editing=null;
       document.body.classList.toggle('edit',editMode); b.classList.toggle('on',editMode);
@@ -960,7 +976,7 @@ async function fillMeta(f,url){
     metaNote(f,'記事の情報を読み込めませんでした。手で入れてください（'+e.message+'）');
   }
 }
-window.addEventListener('hashchange',()=>{const sg=parseSingle();if(sg){enterSingle(sg);return}SINGLE=null;document.body.classList.remove('single');const k=location.hash.slice(1);setKind(k==='movie'||k==='tv'?k:null)});
+window.addEventListener('hashchange',()=>{const sg=parseSingle();if(sg){enterSingle(sg);return}SINGLE=null;document.body.classList.remove('single');{const t=document.querySelector('.ptabs a[href="./edit.html"]');if(t) t.setAttribute('aria-current','page')}const k=location.hash.slice(1);setKind(k==='movie'||k==='tv'?k:null)});
 
 /* ---------- 起動 ---------- */
 (async()=>{
@@ -974,8 +990,6 @@ window.addEventListener('hashchange',()=>{const sg=parseSingle();if(sg){enterSin
   setStatus();
   const sg=parseSingle();
   if(sg){
-    // 個別ページの鉛筆から来たときは、最初から編集モードにする
-    editMode=true; document.body.classList.add('edit'); $('#editBtn').classList.add('on'); setStatus();
     enterSingle(sg);
   }else{const k=location.hash.slice(1); setKind(k==='movie'||k==='tv'?k:null);}
   if(CFG.token&&Object.keys(pending).length) scheduleSync();

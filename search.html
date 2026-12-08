@@ -260,7 +260,7 @@ function rowHtml(w){
   const len=k==='movie'?(w.min?`<span class="len l${lenCls(w.min)[0]}" title="${lenCls(w.min)}（${w.min}分）">${lenCls(w.min)[0]}</span>`:'<span class="len none"></span>'):'<span class="len none"></span>';
   const c=cnt(w.id), meta=c[0]+c[1]+c[2]?`<span class="meta">${c[0]?`<span title="レビュー">${ic('doc')}${c[0]}</span>`:''}${c[1]?`<span title="資料">${ic('lib')}${c[1]}</span>`:''}${c[2]?`<span class="aw" title="受賞歴">${ic('trophy')}${c[2]}</span>`:''}</span>`:'';
   const th=thumb(w.id,'small');
-  return `<li><a class="row" href="#/${k}/${y}/${w.id}"><span class="th">${th?`<img src="${th}" alt="" loading="lazy" decoding="async">`:ic(k==='tv'?'tv':'film')}</span>${len}<span class="dt">${fmtD(w.date)}</span><span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${SOSHU[w.id]?'<span class="tag">総集編</span>':''}</span>${sub}</span>${meta}</a></li>`;
+  return `<li><a class="row" href="./edit.html#w/${k}/${y}/${encodeURIComponent(w.id)}"><span class="th">${th?`<img src="${th}" alt="" loading="lazy" decoding="async">`:ic(k==='tv'?'tv':'film')}</span>${len}<span class="dt">${fmtD(w.date)}</span><span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${SOSHU[w.id]?'<span class="tag">総集編</span>':''}</span>${sub}</span>${meta}</a></li>`;
 }
 function more(){
   const n=Math.min(hits.length,shown+100);
@@ -338,6 +338,8 @@ async function showWork(k,y,id){
 /* ---------- 画面の切り替え ---------- */
 let searchY=0;
 function route(){
+  // 個別ページは edit.html#w/… に一本化した（閲覧と編集を同じページで切り替える）。前の URL は転送する
+  {const m=location.hash.match(/^#\/(movie|tv)\/(\d{4})\/([\w-]+)$/);if(m){location.replace(`./edit.html#w/${m[1]}/${m[2]}/${m[3]}`);return}}
   const m=location.hash.match(/^#\/(movie|tv)\/(\d{4})\/([\w-]+)$/);
   if(m){searchY=$('#work').hidden?window.scrollY:searchY;showWork(m[1],m[2],m[3]);return}
   $('#work').hidden=true; $('#search').hidden=false;
