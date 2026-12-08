@@ -1,0 +1,8 @@
+name: 外部サイトの情報を数える
+on: workflow_dispatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/survey_links.py
