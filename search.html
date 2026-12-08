@@ -63,12 +63,6 @@ header h1 a{text-decoration:none}
 .row{padding-top:5px!important;padding-bottom:5px!important}
 .len{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:4px;font-size:11px;font-weight:700;border:1px solid var(--movie);color:var(--movie);line-height:1}
 .len.l長{background:var(--movie);color:#fff}.len.l中{background:var(--movie-pale)}.len.none{border-color:transparent}
-.ext{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;border:1.5px solid var(--acc);background:var(--acc-pale);color:var(--acc);border-radius:8px;padding:5px 13px;margin:0 6px 6px 0;text-decoration:none;white-space:nowrap}
-.ext:hover{background:var(--acc);color:#fff}
-.ext svg{width:14px;height:14px}
-.extrow{margin:10px 0 0}
-.wh.hasp>.extrow{grid-column:1/-1!important}
-.extrow .gl{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}
 blockquote.q{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--acc-pale);font-size:14px;line-height:1.75;white-space:pre-wrap;border-radius:0 6px 6px 0}
 .kd{flex:none;color:var(--movie)}.kd.tv{color:var(--tv)}
 .dt{flex:none;color:var(--sub);font-size:13px;min-width:5.6em}
@@ -145,6 +139,7 @@ footer#credit{font-size:11px;color:var(--sub);padding:18px 14px 30px;line-height
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
 <symbol id="i-lib" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
 </svg>
 <header><div class="wrap">
@@ -276,13 +271,13 @@ function more(){
 
 /* ---------- 個別ページ ---------- */
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
-function extLinks(k,title,wiki,mal){
+// データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
+function dbItems(k,title,wiki,mal,fm){
   const art=wiki||title, [a,sec]=art.split('#');
-  const wu='https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'');
-  const L=[[wu,'Wikipedia']];
-  L.push(mal?['https://myanimelist.net/anime/'+mal,'MyAnimeList']:['https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90)),'MyAnimeList（検索）']);
-  L.push(['https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title),'Filmarks（検索）']);
-  return L.map(([u,n])=>`<a class="ext" href="${u}" target="_blank" rel="noopener">${ic('link')}${n}</a>`).join('');
+  const L=[{t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
+  L.push(mal?{t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
+  L.push(fm?{t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{t:title,s:'Filmarks（検索）',u:'https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title)});
+  return L;
 }
 
 const fmtDate=r=>r.date?r.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):(r.year||'');
@@ -305,8 +300,8 @@ async function showWork(k,y,id){
   el.innerHTML='<div class="none">読み込み中…</div>';
   document.body.style.setProperty('--acc',`var(--${k})`); document.body.style.setProperty('--acc-pale',`var(--${k}-pale)`);
   let cat, ud;
-  let links=[], malmap={};
-  try{[cat,ud,links,malmap]=await Promise.all([getJSON(`catalog/${k}/${y}.json`),getJSON(`data/${k}/${y}.json`,true),getJSON('links/'+encodeURIComponent(id)+'.json').catch(()=>null),getJSON(`catalog/mal/${k}/${y}.json`).catch(()=>null)])}catch(e){el.innerHTML='<div class="none">読み込めませんでした</div>';return}
+  let links=[], malmap={}, fmmap={};
+  try{[cat,ud,links,malmap,fmmap]=await Promise.all([getJSON(`catalog/${k}/${y}.json`),getJSON(`data/${k}/${y}.json`,true),getJSON('links/'+encodeURIComponent(id)+'.json').catch(()=>null),getJSON(`catalog/mal/${k}/${y}.json`).catch(()=>null),getJSON(`catalog/filmarks/${k}/${y}.json`).catch(()=>null)])}catch(e){el.innerHTML='<div class="none">読み込めませんでした</div>';return}
   ud=ud||{w:{},add:[],fix:{}};
   let w=null;
   const c=(cat||[]).find(x=>x[0]===id);
@@ -326,14 +321,14 @@ async function showWork(k,y,id){
   if(w.min) facts.push([ic('clock')+'上映時間',`${w.min}分（${lenCls(w.min)}）`]);
   if(w.dir) facts.push([ic('mega')+'監督',esc(w.dir)]);
   if(w.studio&&w.studio!=='-') facts.push([ic('studio')+'制作',esc(w.studio)]);
-  const extH=`<div class="extrow"><span class="gl">作品資料</span>${extLinks(k,w.title,c?w.wiki:'',(malmap||{})[id])}</div>`;
+  const dbs=dbItems(k,w.title,c?w.wiki:'',(malmap||{})[id],(fmmap||{})[id]);
   let tmap=THUMBS; if(!tmap||!tmap[id]){try{tmap=await getJSON(`catalog/thumbs/${k}/${y}.json`)||{}}catch(e){tmap={}}}
   const pt=thumb(id,'medium',tmap);
   let h=`<div class="topbar"><a class="back" href="#">${ic('undo')}検索に戻る</a><a class="editlink" href="./edit.html#w/${k}/${y}/${encodeURIComponent(id)}" title="この作品の資料・レビュー・受賞歴を編集する">${ic('pen')}編集</a></div>
   <div class="wh${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<span class="kind">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${SOSHU[id]?'<span class="tag">総集編</span>':''}</span><h2>${esc(w.title)}</h2>
-  <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${extH}</div>`;
+  <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
   const sec=(icon,name,list,fn)=>list.length?`<div class="sec"><h3>${ic(icon)}${name}<span class="n">${list.length}件</span></h3><ul>${list.map(fn).join('')}</ul></div>`:'';
-  h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr,srLine)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
+  h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr,srLine)+sec('db','データベース',dbs,d=>`<li class="it"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${ic('db')}</span>${esc(d.s)}</span></li>`)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
   if(!rv.length&&!sr.length&&!aw.length) h+='<div class="none">まだ記事は登録されていません。</div>';
   el.innerHTML=h;
   document.title=w.title+'｜アニメレビュー索引';

@@ -223,6 +223,7 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
 </svg>
 
@@ -285,7 +286,8 @@ const courOf=md=>{let m=parseInt(md,10),d=parseInt((md||'').split('-')[1],10)||0
 // 台帳を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
 const CATV='20261208-1812';
 let CFG=LS.get('arl-cfg',{token:''});
-const MAL={};   // "movie/1981" -> {作品ID: マイアニメリストの番号}
+const MAL={}, FM={};   // FM："movie/1981" -> {作品ID: Filmarksの作品ページ（a…/m…）}
+function loadFm(k,y){const key=k+'/'+y;if(FM[key]!==undefined) return;FM[key]={};fetch(`catalog/filmarks/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){FM[key]=d;render()}}).catch(()=>{})}   // "movie/1981" -> {作品ID: マイアニメリストの番号}
 function loadMal(k,y){const key=k+'/'+y;if(MAL[key]!==undefined) return;MAL[key]={};fetch(`catalog/mal/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){MAL[key]=d;render()}}).catch(()=>{})}
 let CIDX=null;   // 台帳の索引 {movie:{年:作品数}, tv:{…}}
 let UIDX=null;   // 編集の索引 {movie:{年:{a:追加数,h:外した数,r:レビュー数,w:受賞数}}, tv:{…}}
@@ -618,13 +620,13 @@ function artSection(w,t){
   return h;
 }
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
-function extLinks(k,title,wiki,mal){
+// データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
+function dbItems(k,title,wiki,mal,fm){
   const art=wiki||title, [a,sec]=art.split('#');
-  const wu='https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'');
-  const L=[[wu,'Wikipedia']];
-  L.push(mal?['https://myanimelist.net/anime/'+mal,'MyAnimeList']:['https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90)),'MyAnimeList（検索）']);
-  L.push(['https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title),'Filmarks（検索）']);
-  return L.map(([u,n])=>`<a class="ext" href="${u}" target="_blank" rel="noopener">${ic('link')}${n}</a>`).join('');
+  const L=[{t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
+  L.push(mal?{t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
+  L.push(fm?{t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{t:title,s:'Filmarks（検索）',u:'https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title)});
+  return L;
 }
 function workBody(w,y){
   w._y=y;
@@ -635,13 +637,14 @@ function workBody(w,y){
   if(w.min) info.push(`<span title="上映時間">${ic('clock')}${w.min}分（${lenCls(w.min)}）</span>`);
   if(w.studio) info.push(`<span title="制作">${ic('studio')}${esc(w.studio)}</span>`);
   loadMal(kind,y);
-  const extH=`<div class="exts">${extLinks(kind,w.orig||w.title,w.added?'':w.wiki,(MAL[kind+'/'+y]||{})[w.id])}</div>`;
+  loadFm(kind,y);
+  const dbs=dbItems(kind,w.orig||w.title,w.added?'':w.wiki,(MAL[kind+'/'+y]||{})[w.id],(FM[kind+'/'+y]||{})[w.id]);
+  const extH=`<div class="exts"><a class="ext page" href="./search.html#/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a></div>`;
   if(w.dir) info.push(`<span title="監督">${ic('mega')}${esc(w.dir)}</span>`);
   if(w.title!==w.orig) info.push(`<span title="台帳の題名">台帳：${esc(w.orig)}</span>`);
   h+=`<div class="info">${info.join('')}</div>`;
   h+=extH;
   // 作品の独立した個別ページ（検索ページ）へ
-  h=h.replace('<div class="exts">',`<div class="exts"><a class="ext page" href="./search.html#/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a>`);
   h+=artSection(w,'rv')+artSection(w,'sr');
   if(aw.length||editMode){
     h+=`<h3>${ic('trophy')}受賞歴</h3><ul>`;
@@ -653,6 +656,7 @@ function workBody(w,y){
     h+='</ul>';
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
   }
+  h+=`<h3>${ic('db')}データベース</h3><ul>`+dbs.map(d=>`<li class="rv"><span class="txt"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${ic('db')}</span>${esc(d.s)}</span></span></li>`).join('')+'</ul>';
   return h+'</div>';
 }
 
