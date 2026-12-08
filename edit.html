@@ -302,9 +302,11 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const courOf=md=>{let m=parseInt(md,10),d=parseInt((md||'').split('-')[1],10)||0;if(!m)return '冬';if(m%3===0&&m<12&&d>=25)m++;return COURS[Math.floor((m-1)/3)][0]};
 
 // 台帳を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261208-1853';
+const CATV='20261208-1908';
 let CFG=LS.get('arl-cfg',{token:''});
 const MAL={}, FM={};   // FM："movie/1981" -> {作品ID: Filmarksの作品ページ（a…/m…）}
+const EXT={};
+function loadExt(k,y){const key=k+'/'+y;if(EXT[key]!==undefined) return;EXT[key]={};fetch(`catalog/ext/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){EXT[key]=d;render()}}).catch(()=>{})}   // Wikidata の作品番号（allcinema・映画.com など）
 function loadFm(k,y){const key=k+'/'+y;if(FM[key]!==undefined) return;FM[key]={};fetch(`catalog/filmarks/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){FM[key]=d;render()}}).catch(()=>{})}   // "movie/1981" -> {作品ID: マイアニメリストの番号}
 function loadMal(k,y){const key=k+'/'+y;if(MAL[key]!==undefined) return;MAL[key]={};fetch(`catalog/mal/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){MAL[key]=d;render()}}).catch(()=>{})}
 let CIDX=null;   // 台帳の索引 {movie:{年:作品数}, tv:{…}}
@@ -668,14 +670,15 @@ function artSection(w,t){
 }
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
 // データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
-function dbItems(k,title,wiki,mal,fm){
+function dbItems(k,title,wiki,mal,fm,x){
+  x=x||{}; if(!mal&&x.m) mal=x.m; if(!fm&&x.f) fm=x.f.startsWith('movies/')?'m'+x.f.slice(7):x.f.startsWith('animes/')?'a'+x.f.slice(7):'';
   const art=wiki||title, [a,sec]=art.split('#');
   const L=[{i:'wiki',t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
   L.push(mal?{i:'mal',t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{i:'mal',t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
   L.push(fm?{i:'filmarks',t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{i:'filmarks',t:title,s:'Filmarks（検索）',u:'https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title)});
-  if(k==='movie') L.push({i:'eiga',t:title,s:'映画.com（検索）',u:'https://eiga.com/search/?t='+encodeURIComponent(title)});
-  L.push({i:'allcinema',t:title,s:'allcinema（検索）',u:'https://www.allcinema.net/search?send_type=form&search_target=cinema&search_ambiguous=1&search_word='+encodeURIComponent(title)});
-  if(k==='movie') L.push({i:'yahoo',t:title,s:'Yahoo!映画レビュー（検索）',u:'https://search.yahoo.co.jp/search?p='+encodeURIComponent(title+' 映画')});
+  if(x.e) L.push({i:'eiga',t:title,s:'映画.com',u:'https://eiga.com/movie/'+x.e+'/'}); else if(k==='movie') L.push({i:'eiga',t:title,s:'映画.com（検索）',u:'https://eiga.com/search/?t='+encodeURIComponent(title)});
+  if(x.a) L.push({i:'allcinema',t:title,s:'allcinema',u:'https://www.allcinema.net/cinema/'+x.a}); else L.push({i:'allcinema',t:title,s:'allcinema（検索）',u:'https://www.allcinema.net/search?send_type=form&search_target=cinema&search_ambiguous=1&search_word='+encodeURIComponent(title)});
+  if(x.a) L.push({i:'yahoo',t:title,s:'Yahoo!映画レビュー',u:'https://search.yahoo.co.jp/movie?p='+encodeURIComponent(title)+'&ml='+encodeURIComponent(`q:${title};movieCinemaId:${x.a};prop:movie_revlist;`)}); else if(k==='movie') L.push({i:'yahoo',t:title,s:'Yahoo!映画レビュー（検索）',u:'https://search.yahoo.co.jp/search?p='+encodeURIComponent(title+' 映画')});
   L.push({i:'sakuhin',t:title,s:'作品DB（検索）',u:'https://www.google.com/search?q='+encodeURIComponent('site:sakuhindb.com '+title)});
   if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース（検索）',u:'https://db.eiren.org/search?search_type=2&search_key='+encodeURIComponent(title)});
   return L;
@@ -689,8 +692,8 @@ function workBody(w,y){
   if(w.min) info.push(`<span title="上映時間">${ic('clock')}${w.min}分（${lenCls(w.min)}）</span>`);
   if(w.studio) info.push(`<span title="制作">${ic('studio')}${esc(w.studio)}</span>`);
   loadMal(kind,y);
-  loadFm(kind,y);
-  const dbs=dbItems(kind,w.orig||w.title,w.added?'':w.wiki,(MAL[kind+'/'+y]||{})[w.id],(FM[kind+'/'+y]||{})[w.id]);
+  loadFm(kind,y); loadExt(kind,y);
+  const dbs=dbItems(kind,w.orig||w.title,w.added?'':w.wiki,(MAL[kind+'/'+y]||{})[w.id],(FM[kind+'/'+y]||{})[w.id],(EXT[kind+'/'+y]||{})[w.id]);
   const extH=`<div class="exts"><a class="ext page" href="./edit.html#w/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a></div>`;
   if(w.dir) info.push(`<span title="監督">${ic('mega')}${esc(w.dir)}</span>`);
   if(w.title!==w.orig) info.push(`<span title="台帳の題名">台帳：${esc(w.orig)}</span>`);
