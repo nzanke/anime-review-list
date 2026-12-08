@@ -199,8 +199,7 @@ dialog .btns button.p{background:var(--acc);color:#fff}
   .tab span{display:none}
   form.f label{grid-template-columns:4.8em 1fr}
 }
-.src .ico .i.wiki{color:#3a3a3a}
-.src .ico .i.mal{color:#2e51a2}
+.src .ico img.fav{width:14px;height:14px;vertical-align:-2px;border-radius:2px;margin-right:3px}
 </style>
 </head>
 <body>
@@ -645,7 +644,9 @@ function dbItems(k,title,wiki,mal,fm){
   const art=wiki||title, [a,sec]=art.split('#');
   const L=[{i:'wiki',t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
   L.push(mal?{i:'mal',t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{i:'mal',t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
-  L.push(fm?{t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{t:title,s:'Filmarks（検索）',u:'https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title)});
+  L.push(fm?{i:'filmarks',t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{i:'filmarks',t:title,s:'Filmarks（検索）',u:'https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title)});
+  L.push({i:'sakuhin',t:title,s:'作品DB（検索）',u:'https://www.google.com/search?q='+encodeURIComponent('site:sakuhindb.com '+title)});
+  if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース（検索）',u:'https://db.eiren.org/search?search_type=2&search_key='+encodeURIComponent(title)});
   return L;
 }
 function workBody(w,y){
@@ -676,7 +677,7 @@ function workBody(w,y){
     h+='</ul>';
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
   }
-  h+=`<h3>${ic('db')}データベース</h3><ul>`+dbs.map(d=>`<li class="rv"><span class="txt"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${d.i?`<svg class="i ${d.i}"><use href="#i-${d.i}"/></svg>`:ic('db')}</span>${esc(d.s)}</span></span></li>`).join('')+'</ul>';
+  h+=`<h3>${ic('db')}データベース</h3><ul>`+dbs.map(d=>`<li class="rv"><span class="txt"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span>${esc(d.s)}</span></span></li>`).join('')+'</ul>';
   return h+'</div>';
 }
 

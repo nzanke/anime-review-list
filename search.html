@@ -111,8 +111,7 @@ mark{background:hsl(50 90% 85%);color:inherit;border-radius:2px}
 .none{color:var(--sub);font-size:14px;padding:10px 2px}
 footer#credit{font-size:11px;color:var(--sub);padding:18px 14px 30px;line-height:1.5;border-top:1px solid var(--line);margin-top:10px}
 [hidden]{display:none!important}
-.src .ico .i.wiki{color:#3a3a3a}
-.src .ico .i.mal{color:#2e51a2}
+.src .ico img.fav{width:14px;height:14px;vertical-align:-2px;border-radius:2px;margin-right:3px}
 </style>
 </head>
 <body>
@@ -281,7 +280,9 @@ function dbItems(k,title,wiki,mal,fm){
   const art=wiki||title, [a,sec]=art.split('#');
   const L=[{i:'wiki',t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
   L.push(mal?{i:'mal',t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{i:'mal',t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
-  L.push(fm?{t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{t:title,s:'Filmarks（検索）',u:'https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title)});
+  L.push(fm?{i:'filmarks',t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{i:'filmarks',t:title,s:'Filmarks（検索）',u:'https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title)});
+  L.push({i:'sakuhin',t:title,s:'作品DB（検索）',u:'https://www.google.com/search?q='+encodeURIComponent('site:sakuhindb.com '+title)});
+  if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース（検索）',u:'https://db.eiren.org/search?search_type=2&search_key='+encodeURIComponent(title)});
   return L;
 }
 
@@ -333,7 +334,7 @@ async function showWork(k,y,id){
   <div class="wh${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<span class="kind">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${SOSHU[id]?'<span class="tag">総集編</span>':''}</span><h2>${esc(w.title)}</h2>
   <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
   const sec=(icon,name,list,fn)=>list.length?`<div class="sec"><h3>${ic(icon)}${name}<span class="n">${list.length}件</span></h3><ul>${list.map(fn).join('')}</ul></div>`:'';
-  h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr,srLine)+sec('db','データベース',dbs,d=>`<li class="it"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${d.i?`<svg class="i ${d.i}"><use href="#i-${d.i}"/></svg>`:ic('db')}</span>${esc(d.s)}</span></li>`)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
+  h+=sec('doc','レビュー',rv,rvLine)+sec('lib','資料',sr,srLine)+sec('db','データベース',dbs,d=>`<li class="it"><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src"><span class="ico">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span>${esc(d.s)}</span></li>`)+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`);
   if(!rv.length&&!sr.length&&!aw.length) h+='<div class="none">まだ記事は登録されていません。</div>';
   el.innerHTML=h;
   document.title=w.title+'｜アニメレビュー索引';
