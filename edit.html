@@ -702,9 +702,11 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   L.push({i:'keyframe',t:title,s:'Keyframe Staff List',u:x.kf?'https://keyframe-staff-list.com/staff/'+encodeURIComponent(x.kf):lucky(title,'keyframe-staff-list.com')});
   L.push({i:'staffdb',t:title,s:'アニメスタッフデータベース',u:lucky(title,'seesaawiki.jp/w/radioi_34/d')});
   if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース',u:lucky(title,'db.eiren.org/contents')});
+  // 海外のデータベース（Wikidata の番号がわかった作品だけ。番号がなければ行を出さない）
+  [['ad','anidb','AniDB',v=>'https://anidb.net/anime/'+v],['ann','ann','Anime News Network',v=>'https://www.animenewsnetwork.com/encyclopedia/anime.php?id='+v],['kt','kitsu','Kitsu',v=>'https://kitsu.app/anime/'+v],['ap','animeplanet','Anime-Planet',v=>'https://www.anime-planet.com/anime/'+v],['lc','livechart','LiveChart',v=>'https://www.livechart.me/anime/'+v],['nm','notifymoe','notify.moe',v=>'https://notify.moe/anime/'+v],['as','anisearch','aniSearch',v=>'https://www.anisearch.com/anime/'+v],['acl','animeclick','AnimeClick',v=>'https://www.animeclick.it/anime/'+v+'/_'],['acd','acdb','Anime Characters Database',v=>'https://www.animecharactersdatabase.com/source.php?id='+v],['im','imdb','IMDb',v=>'https://www.imdb.com/title/'+v+'/'],['tm','tmdb','TMDb',v=>'https://www.themoviedb.org/movie/'+v],['tt','tmdb','TMDb',v=>'https://www.themoviedb.org/tv/'+v],['tv','tvdb','TheTVDB',v=>'https://thetvdb.com/dereferrer/series/'+v],['tvm','tvdb','TheTVDB',v=>'https://thetvdb.com/dereferrer/movie/'+v],['trs','trakt','Trakt',v=>'https://trakt.tv/'+v],['trm','trakt','Trakt',v=>'https://trakt.tv/movies/'+v],['lb','letterboxd','Letterboxd',v=>'https://letterboxd.com/film/'+v+'/'],['rt','rottentomatoes','Rotten Tomatoes',v=>'https://www.rottentomatoes.com/'+v],['bg','bangumi','Bangumi（中国）',v=>'https://bgm.tv/subject/'+v],['dbn','douban','豆瓣（中国）',v=>'https://movie.douban.com/subject/'+v+'/'],['bh','bahamut','巴哈姆特ACG（台湾）',v=>'https://acg.gamer.com.tw/acgDetail.php?s='+v],['cs','csfd','ČSFD（チェコ）',v=>'https://www.csfd.cz/film/'+v],['kb','kinobox','Kinobox（チェコ）',v=>'https://www.kinobox.cz/film/'+v],['kp','kinopoisk','Kinopoisk（ロシア）',v=>'https://www.kinopoisk.ru/film/'+v+'/'],['fa','filmaffinity','FilmAffinity（スペイン）',v=>'https://www.filmaffinity.com/es/film'+v+'.html'],['alc','allocine','AlloCiné（フランス）',v=>'https://www.allocine.fr/film/fichefilm_gen_cfilm='+v+'.html'],['of','ofdb','OFDb（ドイツ）',v=>'https://www.ofdb.de/film/'+v],['fw','filmweb','Filmweb（ポーランド）',v=>'https://www.filmweb.pl/film?Id='+v]].forEach(([k,i,n,f])=>{if(x[k]) L.push({i,t:title,s:n,u:f(x[k])})});
   L.forEach(d=>{if(d.u.startsWith('https://www.google.com/search')&&!/（検索）$/.test(d.s)) d.s+='（検索）'});
   // 小見出しで3つに分ける（国内のアニメ・国内の映画・海外）。同じ組の中は今までの並び
-  const G={wiki:0,animetaizen:0,mediaarts:0,syoboi:0,animehack:0,sakuhin:0,animemorial:0,eigashi:0,staffdb:0,filmarks:1,eiga:1,allcinema:1,yahoo:1,kinenote:1,eiren:1,mal:2,anilist:2,keyframe:2};
+  const G={wiki:0,animetaizen:0,mediaarts:0,syoboi:0,animehack:0,sakuhin:0,animemorial:0,eigashi:0,staffdb:0,filmarks:1,eiga:1,allcinema:1,yahoo:1,kinenote:1,eiren:1,mal:2,anilist:2,keyframe:2,anidb:2,ann:2,kitsu:2,animeplanet:2,livechart:2,notifymoe:2,anisearch:2,animeclick:2,acdb:2,imdb:2,tmdb:2,tvdb:2,trakt:2,letterboxd:2,rottentomatoes:2,bangumi:2,douban:2,bahamut:2,csfd:2,kinobox:2,kinopoisk:2,filmaffinity:2,allocine:2,ofdb:2,filmweb:2};
   L.forEach((d,n)=>{d.g=G[d.i]??0;d.n=n}); L.sort((a,b)=>a.g-b.g||a.n-b.n);
   return L;
 }
@@ -767,7 +769,7 @@ function rvForm(e){
   <label data-k="book ndl"${sh('book','ndl')}>出版社<input type="text" name="publisher" value="${val(e,'publisher')}"></label>
   <label data-k="book ndl"${sh('book','ndl')}>${ic('cal')}発行年<input type="number" name="year" min="1900" max="2100" value="${val(e,'year')}"></label>
   <label data-k="web"${sh('web')}>${ic('cal')}発表日<input type="date" name="date" value="${val(e,'date')}"></label>
-  <label data-k="ndl"${sh('ndl')} class="tall">引用文<textarea name="quote" rows="5" placeholder="任意（資料から引いた文。改行もそのまま表示）">${val(e,'quote')}</textarea></label>
+  <label data-k="ndl web book" class="tall">引用文<textarea name="quote" rows="5" placeholder="任意（資料から引いた文。改行もそのまま表示）">${val(e,'quote')}</textarea></label>
   <label data-k="ndl"${sh('ndl')}>ページ<input type="text" name="pages" placeholder="任意（例：12、15、20）" value="${val(e,'pages')}"></label>
   ${btns}</form>`;
   }
@@ -932,7 +934,7 @@ document.addEventListener('submit',async ev=>{
   }else{
     const s=slot(kind,e.y,e.w);
     if(f.dataset.form==='sr'){
-      const t=fd.type, keep={web:['author','title','media','url'],book:['author','title','media','publisher','url'],ndl:['author','title','book','publisher','pages','url','quote']}[t];
+      const t=fd.type, keep={web:['author','title','media','url','quote'],book:['author','title','media','publisher','url','quote'],ndl:['author','title','book','publisher','pages','url','quote']}[t];
       const r={id:e.isNew?uid():e.id,type:t};
       for(const k of keep) if(fd[k]) r[k]=fd[k];
       if(t==='web'&&fd.date){r.date=fd.date;r.year=+fd.date.slice(0,4)}

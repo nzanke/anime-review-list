@@ -7,7 +7,7 @@
 import glob, json, os, shutil
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = lambda *a: os.path.join(ROOT, *a)
-KEY = {'P2465': 'a', 'P7222': 'e', 'P13904': 'f', 'P4086': 'm', 'P2508': 'k', 'P11039': 'tz', 'P14825': 'ah', 'P11648': 'sy', 'P7886': 'ma'}
+KEY = {'P2465': 'a', 'P7222': 'e', 'P13904': 'f', 'P4086': 'm', 'P2508': 'k', 'P11039': 'tz', 'P14825': 'ah', 'P11648': 'sy', 'P7886': 'ma', 'P5646': 'ad', 'P1985': 'ann', 'P11495': 'kt', 'P11349': 'ap', 'P12489': 'lc', 'P12427': 'nm', 'P12477': 'as', 'P5845': 'acl', 'P7017': 'acd', 'P345': 'im', 'P4947': 'tm', 'P4983': 'tt', 'P4835': 'tv', 'P12196': 'tvm', 'P8013': 'trs', 'P12492': 'trm', 'P6127': 'lb', 'P1258': 'rt', 'P5732': 'bg', 'P4529': 'dbn', 'P6367': 'bh', 'P2529': 'cs', 'P12096': 'kb', 'P2603': 'kp', 'P480': 'fa', 'P1265': 'alc', 'P3138': 'of', 'P5032': 'fw'}
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from filmarks_match import norm
