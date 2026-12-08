@@ -207,9 +207,36 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 .dbfold>summary h3{display:flex;align-items:center;gap:5px}
 .dbfold>summary h3::after{content:'▸';margin-left:4px;color:var(--sub);font-size:11px}
 .dbfold[open]>summary h3::after{content:'▾'}
-.dbfold>summary h3 .n{font-weight:400;color:var(--sub);font-size:11px;margin-left:2px}
-.dbg{list-style:none;font-size:12px;font-weight:700;color:var(--sub);margin:10px 0 2px;padding:0;border:0!important}
-.dbg:first-child{margin-top:2px}
+.dbg{list-style:none;border:0!important}
+
+/* ---------- 欄の色分け：色相環をほぼ等間隔に分け、彩度・明度をそろえて調和させる ---------- */
+.sec{--h:222;--s:14%;--c:hsl(var(--h) calc(var(--s) + 30%) 36%);--p:hsl(var(--h) calc(var(--s) + 40%) 96%);--b:hsl(var(--h) calc(var(--s) + 25%) 84%)}
+.s-rv{--h:350;--s:20%}.s-iv{--h:18;--s:22%}.s-md{--h:200;--s:22%}.s-of{--h:152;--s:16%}
+.s-bl{--h:268;--s:16%}.s-sr{--h:222;--s:0%}.s-vd{--h:318;--s:16%}.s-aw{--h:42;--s:26%}.s-db{--h:222;--s:4%}
+.sec>h3,.sec>details>summary>h3{color:var(--c)}
+.sec h3 .cnt{margin-left:6px;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:99px;background:var(--p);color:var(--c);border:1px solid var(--b)}
+.sec .add{border-color:var(--b)!important;color:var(--c)!important}
+/* 個別ページ：欄ごとにカード */
+body.single{background:radial-gradient(1200px 420px at 50% -120px,var(--acc-pale),transparent 70%),var(--bg)}
+body.single .wbody{padding:4px 0 8px;display:flex;flex-direction:column;gap:14px}
+body.single .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px 10px;box-shadow:0 1px 2px hsl(222 30% 20%/.05),0 6px 18px -10px hsl(222 30% 20%/.18);position:relative;overflow:hidden}
+body.single .sec::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c);opacity:.85}
+body.single .sec>h3{margin:0 -14px 6px;padding:10px 14px 9px 16px;font-size:13px;background:linear-gradient(90deg,var(--p),transparent 85%);border-bottom:1px solid var(--b)}
+body.single .sec>h3 svg.i{width:15px;height:15px}
+body.single .sec li.rv{border-bottom:1px dashed var(--line);padding:8px 0;transition:background .15s}
+body.single .sec li.rv:last-child{border-bottom:0}
+body.single .sec li.rv:hover{background:linear-gradient(90deg,var(--p),transparent 70%)}
+body.single .sec .empty{color:var(--sub);font-size:13px;padding:6px 0}
+body.single .single-head{border-radius:16px;box-shadow:0 1px 2px hsl(222 30% 20%/.05),0 10px 26px -14px hsl(222 30% 20%/.25)}
+/* 作品データベースの小見出し */
+.s-db .dbg{display:inline-block;margin:12px 0 4px;padding:3px 9px;border-radius:99px;background:hsl(222 20% 94%);color:hsl(222 18% 34%);font-size:11px;font-weight:700;letter-spacing:.02em}
+.s-db .dbg:first-child{margin-top:4px}
+/* 年表：見出しの色だけ */
+body:not(.single) .sec>h3{border-left:3px solid var(--c);padding-left:6px;margin-top:10px}
+body:not(.single) .s-db>details>summary>h3{border-left:3px solid var(--c);padding-left:6px}
+body.single ul.works,body.single ul.works>li{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+body.single details.work{margin:14px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+body.single details.work>.wbody{padding:0 0 8px!important;border:0!important}
 </style>
 </head>
 <body>
@@ -660,7 +687,7 @@ function artSection(w,t){
   let list=mergedList(w,kind,w._y,st);
   if(st==='sr') list=list.filter(r=>secOf(r)===t);
   if(st==='sr'&&!list.length&&!editMode) return '';
-  let h=`<h3>${ic(A.icon)}${A.name}</h3><ul>`;
+  let h=`<section class="sec s-${t}"><h3>${ic(A.icon)}${A.name}${list.length?`<span class="cnt">${list.length}</span>`:''}</h3><ul>`;
   if(!list.length) h+='<li class="empty">まだありません</li>';
   list.forEach((r,i)=>{
     if(editing&&editing.t===st&&editing.id===r.id){h+='<li>'+rvForm(editing)+'</li>';return}
@@ -674,7 +701,7 @@ function artSection(w,t){
   });
   h+='</ul>';
   h+= editing&&editing.t===st&&editing.isNew&&editing.w===w.id&&(st!=='sr'||(editing.sec||'sr')===t) ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${st}"${st==='sr'?` data-sec="${t}"`:''}>${ic('plus')}${A.name}を追加</button>`;
-  return h;
+  return h+'</section>';
 }
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
 // データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
@@ -729,7 +756,7 @@ function workBody(w,y){
   // 作品の独立した個別ページ（検索ページ）へ
   h+=artSection(w,'rv')+SECS.map(x=>artSection(w,x[0])).join('');
   if(aw.length||editMode){
-    h+=`<h3>${ic('trophy')}受賞歴</h3><ul>`;
+    h+=`<section class="sec s-aw"><h3>${ic('trophy')}受賞歴${aw.length?`<span class="cnt">${aw.length}</span>`:''}</h3><ul>`;
     if(!aw.length) h+='<li class="empty">まだありません</li>';
     for(const a of aw){
       if(editing&&editing.t==='aw'&&editing.id===a.id){h+='<li>'+awForm(editing)+'</li>';continue}
@@ -737,10 +764,11 @@ function workBody(w,y){
     }
     h+='</ul>';
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
+    h+='</section>';
   }
   {const L=`<ul>`+dbs.map((d,n)=>(n===0||dbs[n-1].g!==d.g?`<li class="dbg">${DBG[d.g]}</li>`:'')+`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
   // 年表では長いので折りたたむ（個別ページでは開いたまま）
-  h+=SINGLE?`<h3>${ic('db')}作品データベース</h3>`+L:`<details class="dbfold"><summary><h3>${ic('db')}作品データベース<span class="n">${dbs.length}</span></h3></summary>${L}</details>`;}
+  h+=SINGLE?`<section class="sec s-db"><h3>${ic('db')}作品データベース<span class="cnt">${dbs.length}</span></h3>${L}</section>`:`<section class="sec s-db"><details class="dbfold"><summary><h3>${ic('db')}作品データベース<span class="cnt">${dbs.length}</span></h3></summary>${L}</details></section>`;}
   return h+'</div>';
 }
 
