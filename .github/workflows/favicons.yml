@@ -1,0 +1,19 @@
+name: 公式アイコンを取ってくる
+on:
+  workflow_dispatch:
+    inputs:
+      list: {description: '名前:ドメイン（空白区切り）', required: true}
+permissions: {contents: write}
+jobs:
+  fav:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p img/fav
+          for p in ${{ inputs.list }}; do
+            n=${p%%:*}; d=${p#*:}
+            curl -sL -m 30 -o img/fav/$n.png "https://www.google.com/s2/favicons?domain=$d&sz=64"; file img/fav/$n.png
+          done
+          git config user.name nzanke; git config user.email nzanke@users.noreply.github.com
+          git add img/fav && git commit -m "データベース欄の公式アイコン" && git push
