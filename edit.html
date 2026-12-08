@@ -670,8 +670,8 @@ function artSection(w,t){
 }
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
 // データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
-// 番号のない作品は、DuckDuckGo の「\」検索（一番目の結果へ自動で移る）で作品ページへ直接飛ばす
-const lucky=(q,site)=>'https://duckduckgo.com/?q='+encodeURIComponent('\\'+q+' site:'+site);
+// 番号のない作品は、そのサイトの作品ページに絞った Google 検索へ
+const lucky=(q,site)=>'https://www.google.com/search?q='+encodeURIComponent(q+' site:'+site);
 function dbItems(k,title,wiki,mal,fm,x,y){
   x=x||{}; if(!mal&&x.m) mal=x.m; if(!fm&&x.f) fm=x.f.startsWith('movies/')?'m'+x.f.slice(7):x.f.startsWith('animes/')?'a'+x.f.slice(7):'';
   const art=wiki||title, [a,sec]=art.split('#');
@@ -686,6 +686,7 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   if(y&&+y<=1979) L.push({i:'animemorial',t:title,s:'アニメモリアル',u:lucky(title,'animemorial.net/ja')});   // 1950〜70年代の作品のサイト
   L.push({i:'staffdb',t:title,s:'アニメスタッフデータベース',u:lucky(title,'seesaawiki.jp/w/radioi_34/d')});
   if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース',u:lucky(title,'db.eiren.org/contents')});
+  L.forEach(d=>{if(d.u.startsWith('https://www.google.com/search')&&!/（検索）$/.test(d.s)) d.s+='（検索）'});
   return L;
 }
 function workBody(w,y){
