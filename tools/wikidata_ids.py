@@ -56,7 +56,11 @@ def labels(props):
             if 'd' in b and b['d']['value'][:4].lstrip('-').isdigit():
                 y = int(b['d']['value'][:4]); it['y'] = y if it['y'] is None else min(it['y'], y)
         print(p, len(d['results']['bindings']), '件', flush=True)
-    out = [[v['l'], v['y'], v['p']] for v in items.values()]
+    # 既にある分に足す（大きな問い合わせは途中で切れるので、項目ごとに分けて動かせるように）
+    path = os.path.join(ROOT, 'data', 'wikidata-labels.json')
+    old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
+    have = {(l, y, json.dumps(p, sort_keys=True)) for l, y, p in old}
+    out = old + [[v['l'], v['y'], v['p']] for v in items.values() if (v['l'], v['y'], json.dumps(v['p'], sort_keys=True)) not in have]
     json.dump(out, open(os.path.join(ROOT, 'data', 'wikidata-labels.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('項目', len(out))
 
