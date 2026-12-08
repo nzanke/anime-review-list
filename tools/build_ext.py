@@ -1,13 +1,13 @@
 """Wikidata の作品番号（data/wikidata-ids.json）を台帳の作品に結び付け、年ごとに書き出す。
 
 使い方：python3 tools/build_ext.py
-出力：catalog/ext/{movie,tv}/<年>.json … {作品ID: {a: allcinema, e: 映画.com, f: Filmarks（"movies/…"）, m: MyAnimeList}}
+出力：catalog/ext/{movie,tv}/<年>.json … {作品ID: {a: allcinema, e: 映画.com, f: Filmarks（"movies/…"）, m: MyAnimeList, k: KINENOTE}}
 結び付け：台帳の日本語版ウィキペディア記事名（節つき「記事#節」はシリーズ記事の一部なので使わない）
 """
 import glob, json, os, shutil
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = lambda *a: os.path.join(ROOT, *a)
-KEY = {'P2465': 'a', 'P7222': 'e', 'P13904': 'f', 'P4086': 'm'}
+KEY = {'P2465': 'a', 'P7222': 'e', 'P13904': 'f', 'P4086': 'm', 'P2508': 'k'}
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from filmarks_match import norm
@@ -31,8 +31,15 @@ for k in ['movie', 'tv']:
                 continue
             y = int(r[2][:4]) if len(r) > 2 and str(r[2])[:4].isdigit() else int(os.path.basename(f)[:4])
             c = [ids for yy, ids in LB.get(norm(r[1]), []) if yy is not None and abs(yy - y) <= 1]
-            if len(c) == 1:
-                out[r[0]] = {KEY[p]: v for p, v in c[0].items() if p in KEY}; nl += 1
+            # 同じ作品が項目ごとに別々に並ぶことがあるので、番号がぶつからなければ一つにまとめる
+            m, ok = {}, True
+            for ids in c:
+                for p, v in ids.items():
+                    if p in m and m[p] != v:
+                        ok = False
+                    m[p] = v
+            if c and ok:
+                out[r[0]] = {KEY[p]: v for p, v in m.items() if p in KEY}; nl += 1
         if out:
             os.makedirs(P('catalog', 'ext', k), exist_ok=True)
             json.dump(out, open(P('catalog', 'ext', k, os.path.basename(f)), 'w', encoding='utf-8'), separators=(',', ':'))

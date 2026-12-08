@@ -196,7 +196,7 @@ const lenCls=m=>m<30?'短編':m<60?'中編':'長編';
 const kindOf=id=>id[0]==='f'?'movie':'tv';
 const OPT=Object.assign({fTitle:true,fDir:false,fStudio:false,movie:true,tv:true,onlyArt:false,soshu:true},LS.get('arv-opts',{}));
 // 台帳・表紙を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261208-1910';
+const CATV='20261208-1938';
 let TITLES=null, STAFF=null, HAS={}, SOSHU={}, THUMBS=null;
 let LCNT=null;   // インタビュー検索から取り込んだ記事の件数 {w:{作品ID:[インタビュー,レビュー]}}（links/count.json）
 // 作品ごとの件数：手で入れた記事（has.json）＋取り込み記事−年表で削除した取り込み記事
@@ -293,9 +293,12 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   L.push(mal?{i:'mal',t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{i:'mal',t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});
   L.push(fm?{i:'filmarks',t:title,s:'Filmarks',u:'https://filmarks.com/'+(fm[0]==='a'?'animes/':'movies/')+fm.slice(1)}:{i:'filmarks',t:title,s:'Filmarks',u:lucky(title,k==='movie'?'filmarks.com/movies':'filmarks.com/animes')});
   if(x.e) L.push({i:'eiga',t:title,s:'映画.com',u:'https://eiga.com/movie/'+x.e+'/'}); else L.push({i:'eiga',t:title,s:'映画.com',u:k==='movie'?lucky(title,'eiga.com/movie'):lucky(title,'anime.eiga.com/program')});
-  if(x.a) L.push({i:'allcinema',t:title,s:'allcinema',u:'https://www.allcinema.net/cinema/'+x.a}); else L.push({i:'allcinema',t:title,s:'allcinema',u:lucky(title+(y?' '+y:''),'allcinema.net/cinema')});
+  if(x.a) L.push({i:'allcinema',t:title,s:'allcinema',u:'https://www.allcinema.net/cinema/'+x.a}); else L.push({i:'allcinema',t:title,s:'allcinema（検索）',u:'https://www.allcinema.net/search?send_type=form&search_target=cinema&search_ambiguous=1&search_word='+encodeURIComponent(title)});
   if(x.a) L.push({i:'yahoo',t:title,s:'Yahoo!映画レビュー',u:'https://search.yahoo.co.jp/movie?p='+encodeURIComponent(title)+'&ml='+encodeURIComponent(`q:${title};movieCinemaId:${x.a};prop:movie_revlist;`)}); else if(k==='movie') L.push({i:'yahoo',t:title,s:'Yahoo!映画レビュー（検索）',u:'https://search.yahoo.co.jp/search?p='+encodeURIComponent(title+' 映画')});
+  L.push({i:'kinenote',t:title,s:'KINENOTE',u:x.k?'https://www.kinenote.com/main/public/cinema/detail.aspx?cinema_id='+x.k:lucky(title,'kinenote.com/main/public/cinema')});
   L.push({i:'sakuhin',t:title,s:'作品DB',u:lucky(title,'sakuhindb.com/janime')});
+  if(y&&+y<=1979) L.push({i:'animemorial',t:title,s:'アニメモリアル',u:lucky(title,'animemorial.net/ja')});   // 1950〜70年代の作品のサイト
+  L.push({i:'staffdb',t:title,s:'アニメスタッフデータベース',u:lucky(title,'seesaawiki.jp/w/radioi_34/d')});
   if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース',u:lucky(title,'db.eiren.org/contents')});
   return L;
 }
