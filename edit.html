@@ -234,6 +234,10 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
 <symbol id="i-blog" viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h4M7 16h4M14 12h3v4h-3z"/></symbol>
+<symbol id="i-badge" viewBox="0 0 24 24"><path d="M12 2l2.4 2.1 3.2-.3.7 3.1 2.8 1.6-1.3 2.9 1.3 2.9-2.8 1.6-.7 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.7-3.1-2.8-1.6 1.3-2.9-1.3-2.9 2.8-1.6.7-3.1 3.2.3z"/><path d="M8.5 12l2.3 2.3 4.7-4.6"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></symbol>
+
 
 <symbol id="i-wiki" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5.5 8.5l3 8 3.5-8 3.5 8 3-8" stroke-linejoin="round"/></symbol>
 <symbol id="i-mal" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><text x="12" y="15.6" text-anchor="middle" font-size="8.6" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor" stroke="none">MAL</text></symbol>
@@ -605,15 +609,23 @@ function worksHtml(k,y,ws){
 // 記事の日付：ネット記事は年月日、紙媒体は年
 const artKey=r=>r.date||(r.year?r.year+'-99':'9999');
 const fmtDate=r=>r.date?r.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):(r.year||'');
-const ART={rv:{name:'レビュー',icon:'doc'},sr:{name:'資料',icon:'lib'},bl:{name:'ブログ',icon:'blog'}};
-// ブログ記事の見分け：ブログのサービスの住所か、サイト名に「ブログ」。編集で「ブログ記事」の印を付け外しすると、そちらを優先
+const ART={rv:{name:'レビュー',icon:'doc'},sr:{name:'資料',icon:'lib'}};
+// 資料の欄分け：インタビュー・メディア・公式資料・個人ブログ・その他資料・動画資料。編集で欄を選ぶと r.sec に入り、そちらを優先
+const SECS=[['iv','インタビュー','mic'],['md','メディア','news'],['of','公式資料','badge'],['bl','個人ブログ','blog'],['sr','その他資料','lib'],['vd','動画資料','video']];
 const BLOG_RE=/(^|\.)(hatenablog\.(com|jp)|hateblo\.jp|hatenadiary\.(com|jp|org)|d\.hatena\.ne\.jp|exblog\.jp|ameblo\.jp|note\.com|note\.mu|blog\.fc2\.com|fc2blog\.(net|us)|blog\.livedoor\.jp|livedoor\.blog|ldblog\.jp|blog\.jp|seesaa\.net|blog\.goo\.ne\.jp|jugem\.jp|cocolog-nifty\.com|blogspot\.com|wordpress\.com|tumblr\.com|muragon\.com|blog\.so-net\.ne\.jp)$/;
-function isBlog(r){
-  if(!r||(r.type||'ndl')!=='web') return false;
-  if(r.blog!==undefined) return !!r.blog;
-  let h=''; try{h=new URL(r.url,location.href).hostname}catch(e){}
-  return BLOG_RE.test(h)||/ブログ/.test(r.media||'');
+const MEDIA_RE=/(^|\.)(animatetimes\.com|mantan-web\.jp|natalie\.mu|animeanime\.jp|moviewalker\.jp|gigazine\.net|realsound\.jp|eiga\.com|crank-in\.net|ddnavi\.com|webnewtype\.com|fashion-press\.net|nikkei\.com|mikiki\.tokyo\.jp|bijutsutecho\.com|gamebiz\.jp|4gamer\.net|famitsu\.com|ascii\.jp|kstyle\.com|pia\.co\.jp|asahi\.com|style\.fm|animestyle\.jp|p-tina\.net|cinematoday\.jp|oricon\.co\.jp|itmedia\.co\.jp|news\.yahoo\.co\.jp|cinra\.net|qjweb\.jp|febri\.jp|akiba-souken\.com|anime\.eiga\.com|mainichi\.jp|yomiuri\.co\.jp|sankei\.com|chibanippo\.co\.jp|nhk\.or\.jp|withnews\.jp|bunshun\.jp|gendai\.media|president\.jp|toyokeizai\.net|dot\.asahi\.com|lisani\.jp|spice\.eplus\.jp|kai-you\.net|nijimen\.net|otocoto\.jp|thetv\.jp|cinemacafe\.net|tvlife\.jp|animage\.jp|anime-recorder\.com|gamespark\.jp|inside-games\.jp)$/;
+function hostOf(u){try{return new URL(u,location.href).hostname}catch(e){return ''}}
+function autoSec(r){
+  if((r.type||'ndl')!=='web') return 'sr';
+  if(r.src) return 'iv';                                       // インタビュー検索から取り込んだ記事
+  if(/インタビュー|対談|鼎談|座談会|語る|に聞く/.test(r.title||'')) return 'iv';
+  const h=hostOf(r.url);
+  if(BLOG_RE.test(h)||/ブログ/.test(r.media||'')) return 'bl';
+  if(/公式/.test(r.media||'')) return 'of';
+  if(MEDIA_RE.test(h)) return 'md';
+  return 'sr';
 }
+const secOf=r=>r.sec||autoSec(r);
 
 const SRT={web:['ネット記事','globe'],book:['書籍・雑誌','book'],ndl:['NDL','lib']};
 function srLine(r,i,n){
@@ -633,10 +645,10 @@ function srLine(r,i,n){
 }
 function artSection(w,t){
   loadLinks(w.id);
-  // ブログ欄は資料の中のブログ記事を分けて出したもの（入れ物は資料と同じ）
-  const blog=t==='bl', A=ART[t], st=blog?'sr':t;
+  // 資料の各欄（インタビュー・メディアなど）は、資料の入れ物の中を欄ごとに分けて出したもの
+  const st=t==='rv'?'rv':'sr', S=SECS.find(x=>x[0]===t), A=S?{name:S[1],icon:S[2]}:ART[t];
   let list=mergedList(w,kind,w._y,st);
-  if(st==='sr') list=list.filter(r=>isBlog(r)===blog);
+  if(st==='sr') list=list.filter(r=>secOf(r)===t);
   if(st==='sr'&&!list.length&&!editMode) return '';
   let h=`<h3>${ic(A.icon)}${A.name}</h3><ul>`;
   if(!list.length) h+='<li class="empty">まだありません</li>';
@@ -651,7 +663,7 @@ function artSection(w,t){
     h+=`<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic(t==='iv'?'mic':'person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span>${r.inter?` <span class="au"><span class="ico">${ic('person')}</span>聞き手：${esc(r.inter)}</span>`:''} ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="${t}" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="${t}" data-dir="1" title="下へ"${i===list.length-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="${t}" title="${A.name}を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="${t}" title="${A.name}を削除">${ic('trash')}</button></span></li>`;
   });
   h+='</ul>';
-  h+= editing&&editing.t===st&&editing.isNew&&editing.w===w.id&&(st!=='sr'||!!editing.blog===blog) ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${st}"${blog?' data-blog="1"':''}>${ic('plus')}${A.name}を追加</button>`;
+  h+= editing&&editing.t===st&&editing.isNew&&editing.w===w.id&&(st!=='sr'||(editing.sec||'sr')===t) ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${st}"${st==='sr'?` data-sec="${t}"`:''}>${ic('plus')}${A.name}を追加</button>`;
   return h;
 }
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
@@ -685,7 +697,7 @@ function workBody(w,y){
   h+=`<div class="info">${info.join('')}</div>`;
   h+=extH;
   // 作品の独立した個別ページ（検索ページ）へ
-  h+=artSection(w,'rv')+artSection(w,'sr')+artSection(w,'bl');
+  h+=artSection(w,'rv')+SECS.map(x=>artSection(w,x[0])).join('');
   if(aw.length||editMode){
     h+=`<h3>${ic('trophy')}受賞歴</h3><ul>`;
     if(!aw.length) h+='<li class="empty">まだありません</li>';
@@ -696,7 +708,7 @@ function workBody(w,y){
     h+='</ul>';
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
   }
-  h+=`<h3>${ic('db')}データベース</h3><ul>`+dbs.map(d=>`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
+  h+=`<h3>${ic('db')}作品データベース</h3><ul>`+dbs.map(d=>`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
   return h+'</div>';
 }
 
@@ -715,7 +727,7 @@ function rvForm(e){
     const t=(e.v&&e.v.type)||'ndl', sh=(...ks)=>ks.includes(t)?'':' hidden';
     return `<form class="f" data-form="sr">
   <div class="seg">${Object.entries(SRT).map(([k,[n,i]])=>`<label><input type="radio" name="type" value="${k}"${t===k?' checked':''}>${ic(i)}${n}</label>`).join('')}</div>
-  <label class="chk" data-k="web"${sh('web')}><input type="checkbox" name="blog" value="1"${isBlog(Object.assign({type:'web'},e.v||{}))||e.blog?' checked':''}>ブログ記事（ブログ欄に出す）</label>
+  <label>${ic('layers')}出す欄<select name="sec">${SECS.map(([k,n])=>`<option value="${k}"${secOf(Object.assign({type:'web'},e.v||{}))===k?' selected':''}>${n}</option>`).join('')}</select></label>
   <label>${ic('link')}URL<input type="url" name="url" data-req="ndl" placeholder="${t==='ndl'?'必須 https://dl.ndl.go.jp/pid/…':'https://（ネット記事は貼ると題名などを自動で入れます）'}" value="${val(e,'url')}"${t==='ndl'?' required':''}></label>
   <label data-k="ndl"${sh('ndl')} class="tall">引用表示<textarea name="cite" rows="3" placeholder="NDLの「引用」をそのまま貼ると、下の欄に自動で分けて入れます"></textarea></label>
   <label>${ic('person')}著者名<input type="text" name="author" placeholder="任意" value="${val(e,'author')}"></label>
@@ -797,11 +809,11 @@ document.addEventListener('click',async ev=>{
       editing=null; markDirty(kind,c.y); render(); toast(`「${c.w.title}」を一覧から外しました`,true); break;
     }
     case 'unhide': {const u=ud(kind,b.dataset.y);u.hide=u.hide.filter(x=>x!==b.dataset.id);markDirty(kind,b.dataset.y);render();break}
-    case 'addArt': editing={t:b.dataset.t,isNew:true,w:c.id,y:c.y,v:b.dataset.blog?{type:'web',blog:1}:{},blog:!!b.dataset.blog}; openSet.add('w-'+c.id); render(); break;
+    case 'addArt': editing={t:b.dataset.t,isNew:true,w:c.id,y:c.y,v:b.dataset.sec&&b.dataset.sec!=='sr'?{type:'web',sec:b.dataset.sec}:{},sec:b.dataset.sec||''}; openSet.add('w-'+c.id); render(); break;
     case 'moveArt': {
       const t=b.dataset.t||'sr', s=materialize(kind,c.y,c.id,t), id=b.closest('[data-r]').dataset.r, i=s[t].findIndex(r=>r.id===id);
       let j=i+(+b.dataset.dir);
-      if(t==='sr'&&i>=0) while(j>=0&&j<s[t].length&&isBlog(s[t][j])!==isBlog(s[t][i])) j+=(+b.dataset.dir);
+      if(t==='sr'&&i>=0) while(j>=0&&j<s[t].length&&secOf(s[t][j])!==secOf(s[t][i])) j+=(+b.dataset.dir);
       if(i<0||j<0||j>=s[t].length) break;
       [s[t][i],s[t][j]]=[s[t][j],s[t][i]];
       markDirty(kind,c.y); render(); break;
@@ -895,8 +907,8 @@ document.addEventListener('submit',async ev=>{
       for(const k of keep) if(fd[k]) r[k]=fd[k];
       if(t==='web'&&fd.date){r.date=fd.date;r.year=+fd.date.slice(0,4)}
       if(t!=='web'&&fd.year) r.year=+fd.year;
-      if(t==='web'){const want=!!fd.blog, auto=isBlog(Object.assign({},r,{blog:undefined})); if(want!==auto) r.blog=want?1:0}
       const L=s.sr; if(e.v&&e.v.src) r.src=e.v.src;
+      if(fd.sec&&fd.sec!==autoSec(r)) r.sec=fd.sec;   // 自動の仕分けと違う欄を選んだときだけ記録
       if(e.isNew) L.push(r); else{const i=L.findIndex(x=>x.id===e.id); if(i>=0) L[i]=r; else L.push(r)}
     }else if(f.dataset.form==='art'){
       const web=fd.type==='web';
