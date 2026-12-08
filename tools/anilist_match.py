@@ -168,6 +168,33 @@ def main():
         vars_def = ', '.join(f'$s{i}: String' for i in range(n))
         body = ' '.join(f'a{i}: Page(perPage: 6) {{ media(search: $s{i}, type: ANIME) {{ {FIELDS} }} }}' for i in range(n))
         return f'query ({vars_def}) {{ {body} }}'
+    if '--mal' in sys.argv:
+        # 結び付いた AniList の作品から、マイアニメリスト（MyAnimeList）の作品番号を取る。1回の問い合わせで50作品ずつ
+        match = load(P('data', 'anilist-match.json'), {})
+        mal = {} if '--reset' in sys.argv else load(P('data', 'anilist-mal.json'), {})
+        todo = [(w, a) for w, a in match.items() if w not in mal]
+        if '--limit' in sys.argv:
+            todo = todo[:int(sys.argv[sys.argv.index('--limit') + 1])]
+        by_aid = {}
+        for w, a in todo:
+            by_aid.setdefault(int(a), []).append(w)
+        aids = list(by_aid)
+        got = 0
+        for b in range(0, len(aids), 50):
+            chunk = aids[b:b + 50]
+            d = gql('query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { id idMal } } }', {'ids': chunk}, cost=1)
+            for m in ((d.get('Page') or {}).get('media')) or []:
+                for w in by_aid.get(m['id'], []):
+                    mal[w] = m.get('idMal') or 0
+                    got += 1 if m.get('idMal') else 0
+        save(P('data', 'anilist-mal.json'), dict(sorted(mal.items())), compact=True)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import split_thumbs
+        split_thumbs.split(); split_thumbs.stamp()
+        print('マイアニメリストの番号', '調べた', len(todo), '番号あり', got, '合計', sum(1 for v in mal.values() if v), flush=True)
+        if '--limit' in sys.argv:
+            print('例', list(mal.items())[:5], flush=True)
+        return
     if '--debug' in sys.argv:
         for q, y in [('機動戦士ガンダムII', 1981), ('機動戦士ガンダム', 1981), ('魔法少女まどか☆マギカ', 2012), ('まどか', 2012), ('Gのレコンギスタ', 2019), ('進撃の巨人', 2024), ('Mobile Suit Gundam II', 1981)]:
             d = gql('query { Page(perPage: 15) { media(search: ' + json.dumps(q, ensure_ascii=False) + f', type: ANIME, startDate_greater: {y-1}0000, startDate_lesser: {y+2}0000) {{ {FIELDS} }} }} }}', {})
@@ -202,7 +229,7 @@ def main():
         save_all()
         if not os.environ.get('GITHUB_ACTIONS'):
             return
-        subprocess.run('git add catalog/thumbs.json catalog/thumbs search.html edit.html data/anilist-*.json && (git diff --cached --quiet || git commit -q -m "' + msg + '") '
+        subprocess.run('git add catalog/thumbs.json catalog/thumbs catalog/mal search.html edit.html data/anilist-*.json && (git diff --cached --quiet || git commit -q -m "' + msg + '") '
                        '&& for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done', shell=True)
         last_commit[0] = time.time()
     for b in range(0, len(todo), BATCH):

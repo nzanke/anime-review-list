@@ -3,7 +3,7 @@
 使い方：python3 tools/build_catalog.py ../anime-database/data/db/anime_credits.sqlite
 出力：catalog/index.json と catalog/{movie,tv}/<年>.json
   各年のファイルは [作品ID, 題名, 月日(MM-DD または空), 制作会社, 監督] の配列。
-  映画は6番目に上映時間（分。不明なら 0）を足す。上映時間は同じリポジトリの data/films/映画台帳.csv から作品IDで引く。
+  6番目は上映時間（分。映画だけ。テレビと不明は 0）、7番目はウィキペディアの記事名（題名と同じで節もなければ空。節は「記事#節」）。上映時間は同じリポジトリの data/films/映画台帳.csv から作品IDで引く。
   テレビのクールはページ側で放送開始月から決める（1〜3月＝冬、4〜6＝春、7〜9＝夏、10〜12＝秋）。
 レビュー・受賞歴などページ上の編集は data/ にあり、ここでは触らない。
 """
@@ -16,18 +16,19 @@ exclude_path = os.path.join(here, '..', 'data', 'exclude.json')
 exclude = json.load(open(exclude_path, encoding='utf-8')) if os.path.exists(exclude_path) else {}
 import csv
 film_csv = os.path.join(os.path.dirname(os.path.abspath(db)), '..', 'films', '映画台帳.csv')
-minutes = {}
+minutes, film_article = {}, {}
 if os.path.exists(film_csv):
     for x in csv.DictReader(open(film_csv, encoding='utf-8-sig')):
         m = re.search(r'(\d+)\s*分', x.get('上映時間', ''))
         if m: minutes[x['作品ID']] = int(m.group(1))
+        film_article[x['作品ID']] = x.get('記事', '') + ('#' + x['記事の節'] if x.get('記事の節') else '')
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'catalog')
 c = sqlite3.connect(db)
 rows = c.execute("""select w.work_id, w.era, w.title, w.start_date, w.studio,
-  coalesce(m.chief_director, m.director) from works w join work_main m using(work_id)""").fetchall()
+  coalesce(m.chief_director, m.director), w.article from works w join work_main m using(work_id)""").fetchall()
 
 out = {'movie': {}, 'tv': {}}
-for wid, era, title, date, studio, director in rows:
+for wid, era, title, date, studio, director, article in rows:
     m = re.match(r'(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?', date or '')
     if not m:
         continue
@@ -35,8 +36,9 @@ for wid, era, title, date, studio, director in rows:
         continue
     kind = 'movie' if era == '映画' else 'tv'
     md = (m.group(2) or '') + ('-' + m.group(3) if m.group(3) else '') if m.group(2) else ''
-    row = [wid, title, md, studio or '', director or '']
-    if kind == 'movie': row.append(minutes.get(wid, 0))
+    row = [wid, title, md, studio or '', director or '', minutes.get(wid, 0) if kind == 'movie' else 0]
+    art = film_article.get(wid) or article or '' if kind == 'movie' else article or ''
+    row.append('' if art == title else art)
     out[kind].setdefault(m.group(1), []).append(row)
 
 # 作品一覧のフォルダだけを作り直す（表紙の一覧 thumbs.json など、ほかの処理が作るファイルは残す）

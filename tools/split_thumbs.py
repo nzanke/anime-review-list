@@ -25,6 +25,18 @@ def split():
         os.makedirs(P('catalog', 'thumbs', kind), exist_ok=True)
         json.dump(dict(sorted(d.items())), open(P('catalog', 'thumbs', kind, y + '.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
+    # マイアニメリストの作品番号も年ごとに分ける（catalog/mal/{movie,tv}/<年>.json）
+    mal = json.load(open(P('data', 'anilist-mal.json'), encoding='utf-8')) if os.path.exists(P('data', 'anilist-mal.json')) else {}
+    mout = {}
+    for r in rows:
+        if mal.get(r[0]):
+            kind = 'movie' if r[0].startswith('f') else 'tv'
+            mout.setdefault((kind, r[2][:4]), {})[r[0]] = mal[r[0]]
+    if os.path.isdir(P('catalog', 'mal')):
+        shutil.rmtree(P('catalog', 'mal'))
+    for (kind, y), d in mout.items():
+        os.makedirs(P('catalog', 'mal', kind), exist_ok=True)
+        json.dump(dict(sorted(d.items())), open(P('catalog', 'mal', kind, y + '.json'), 'w', encoding='utf-8'), separators=(',', ':'))
     return len(out)
 
 
