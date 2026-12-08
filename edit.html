@@ -697,7 +697,7 @@ function artSection(w,t){
       ? `<span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>`
       : `<span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>`;
     const d=fmtDate(r);
-    h+=`<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic(t==='iv'?'mic':'person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span>${r.inter?` <span class="au"><span class="ico">${ic('person')}</span>聞き手：${esc(r.inter)}</span>`:''} ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="${t}" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="${t}" data-dir="1" title="下へ"${i===list.length-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="${t}" title="${A.name}を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="${t}" title="${A.name}を削除">${ic('trash')}</button></span></li>`;
+    h+=`<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic(t==='iv'?'mic':'person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span>${r.inter?` <span class="au"><span class="ico">${ic('person')}</span>聞き手：${esc(r.inter)}</span>`:''} ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}${r.quote?`<blockquote class="q">${esc(r.quote.length>120?r.quote.slice(0,120)+'…':r.quote)}</blockquote>`:''}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="${t}" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="${t}" data-dir="1" title="下へ"${i===list.length-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="${t}" title="${A.name}を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="${t}" title="${A.name}を削除">${ic('trash')}</button></span></li>`;
   });
   h+='</ul>';
   h+= editing&&editing.t===st&&editing.isNew&&editing.w===w.id&&(st!=='sr'||(editing.sec||'sr')===t) ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${st}"${st==='sr'?` data-sec="${t}"`:''}>${ic('plus')}${A.name}を追加</button>`;
@@ -811,6 +811,7 @@ function rvForm(e){
   <label data-paper${web?' hidden':''}>出版社<input type="text" name="publisher" value="${val(e,'publisher')}"></label>
   <label data-paper${web?' hidden':''}>${ic('cal')}発表年<input type="number" name="year" min="1900" max="2100" value="${val(e,'year')}"></label>
   <label data-web${web?'':' hidden'}>${ic('cal')}発表日<input type="date" name="date" value="${val(e,'date')}"></label>
+  <label class="tall">引用文<textarea name="quote" rows="5" placeholder="任意（記事から引いた文。改行もそのまま表示）">${val(e,'quote')}</textarea></label>
   ${btns}</form>`;
 }
 function awForm(e){
@@ -975,6 +976,7 @@ document.addEventListener('submit',async ev=>{
       const r={id:e.isNew?uid():e.id,author:fd.author,inter:fd.inter,title:fd.title,type:fd.type,media:fd.media,url:fd.url};
       if(web){ if(fd.date){r.date=fd.date;r.year=+fd.date.slice(0,4)} }
       else{ if(fd.publisher) r.publisher=fd.publisher; if(fd.year) r.year=+fd.year }
+      if(fd.quote) r.quote=fd.quote;
       for(const k of ['author','inter','url']) if(!r[k]) delete r[k];
       const L=s[e.t]; if(e.v&&e.v.src) r.src=e.v.src;
       if(e.isNew) L.push(r); else{const i=L.findIndex(x=>x.id===e.id); if(i>=0) L[i]=r; else L.push(r)}
