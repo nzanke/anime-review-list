@@ -14,7 +14,8 @@ def get(url, data=None):
     for i in range(5):
         try:
             req = urllib.request.Request(url, data=data, headers=dict(UA, Accept='application/sparql-results+json'))
-            return json.load(urllib.request.urlopen(req, timeout=300))
+            raw = urllib.request.urlopen(req, timeout=300).read().decode('utf-8', 'replace')
+            return json.loads(raw, strict=False)   # 記事名に制御文字が混じることがある
         except Exception as e:
             print('再試行', i, e, flush=True); time.sleep(10 * (i + 1))
     raise SystemExit('取得できませんでした')
