@@ -144,6 +144,12 @@ form.f .lb{display:inline-flex;align-items:center;gap:3px;min-width:0}
 form.f .seg{flex-wrap:wrap}
 form.f .seg label{white-space:nowrap;font-size:13px;display:flex;gap:4px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:4px 10px;cursor:pointer}
 form.f .seg input{margin:0}
+form.f textarea{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:5px;background:#fff;font:inherit;font-size:14px;line-height:1.6;resize:vertical}
+form.f label.tall{align-items:start}
+.ext{display:inline-flex;align-items:center;gap:3px;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:0 4px 4px 0;text-decoration:none;color:var(--sub);white-space:nowrap}
+.ext:hover{border-color:var(--acc);color:var(--acc)}
+blockquote.q{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--acc-pale);font-size:14px;line-height:1.75;white-space:pre-wrap;border-radius:0 6px 6px 0}
+.exts{margin:2px 0 4px}
 form.f .metast{font-size:12px;color:var(--acc);margin:-3px 0 0 5.5em}
 form.f .btns{display:flex;gap:6px;justify-content:flex-end}
 form.f .btns button{border:1px solid var(--acc);border-radius:6px;padding:5px 14px;cursor:pointer;background:#fff;color:var(--acc);display:inline-flex;align-items:center;gap:4px}
@@ -266,6 +272,8 @@ const courOf=md=>{let m=parseInt(md,10),d=parseInt((md||'').split('-')[1],10)||0
 // 台帳を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
 const CATV='20261208-1812';
 let CFG=LS.get('arl-cfg',{token:''});
+const MAL={};   // "movie/1981" -> {作品ID: マイアニメリストの番号}
+function loadMal(k,y){const key=k+'/'+y;if(MAL[key]!==undefined) return;MAL[key]={};fetch(`catalog/mal/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){MAL[key]=d;render()}}).catch(()=>{})}
 let CIDX=null;   // 台帳の索引 {movie:{年:作品数}, tv:{…}}
 let UIDX=null;   // 編集の索引 {movie:{年:{a:追加数,h:外した数,r:レビュー数,w:受賞数}}, tv:{…}}
 const CAT={};    // "tv/2016" -> 台帳の作品 [[id,題名,月日,制作,監督],…]
@@ -341,11 +349,11 @@ function cnts(u,id,s){
 function works(k,y){
   const key=k+'/'+y, u=UD[key]; if(!u||!CAT[key]) return [];
   const hide=new Set(u.hide), list=[];
-  const mk=(id,title,md,studio,dir,added,cour,min)=>{
+  const mk=(id,title,md,studio,dir,added,cour,min,wiki)=>{
     const f=u.fix[id]||{}, s=u.w[id]||{};
-    return {id,title:f.title||title,md,studio,dir,added,cour:k==='tv'?(f.cour||cour||courOf(md)):null,rv:s.rv||[],aw:s.aw||[],iv:s.iv||[],sr:s.sr||[],orig:title,min:min||0,soshu:!!SOSHU[id],...cnts(u,id,s)};
+    return {id,title:f.title||title,md,studio,dir,added,cour:k==='tv'?(f.cour||cour||courOf(md)):null,rv:s.rv||[],aw:s.aw||[],iv:s.iv||[],sr:s.sr||[],orig:title,min:min||0,wiki:wiki||'',soshu:!!SOSHU[id],...cnts(u,id,s)};
   };
-  for(const [id,t,md,st,dr,mn] of CAT[key]) if(!hide.has(id)) list.push(mk(id,t,md,st,dr,false,null,mn));
+  for(const [id,t,md,st,dr,mn,wk] of CAT[key]) if(!hide.has(id)) list.push(mk(id,t,md,st,dr,false,null,mn,wk));
   for(const a of u.add) list.push(mk(a.id,a.title,a.md||'','','',true,a.cour));
   return showSoshu?list:list.filter(w=>!w.soshu);
 }
@@ -548,7 +556,7 @@ function srLine(r,i,n){
   }else{
     body=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
   }
-  return `<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${body}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="sr" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="sr" data-dir="1" title="下へ"${i===n-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="sr" title="資料を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="sr" title="資料を削除">${ic('trash')}</button></span></li>`;
+  return `<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${body}${r.quote?`<blockquote class="q">${esc(r.quote.length>120?r.quote.slice(0,120)+'…':r.quote)}</blockquote>`:''}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="sr" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="sr" data-dir="1" title="下へ"${i===n-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="sr" title="資料を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="sr" title="資料を削除">${ic('trash')}</button></span></li>`;
 }
 function artSection(w,t){
   loadLinks(w.id);
@@ -570,6 +578,15 @@ function artSection(w,t){
   h+= editing&&editing.t===t&&editing.isNew&&editing.w===w.id ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${t}">${ic('plus')}${A.name}を追加</button>`;
   return h;
 }
+// 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
+function extLinks(k,title,wiki,mal){
+  const art=wiki||title, [a,sec]=art.split('#');
+  const wu='https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'');
+  const L=[[wu,'Wikipedia']];
+  L.push(mal?['https://myanimelist.net/anime/'+mal,'MyAnimeList']:['https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90)),'MyAnimeList（検索）']);
+  L.push(['https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title),'Filmarks（検索）']);
+  return L.map(([u,n])=>`<a class="ext" href="${u}" target="_blank" rel="noopener">${ic('link')}${n}</a>`).join('');
+}
 function workBody(w,y){
   w._y=y;
   const aw=w.aw.slice().sort((a,b)=>(a.year||9999)-(b.year||9999));
@@ -578,9 +595,12 @@ function workBody(w,y){
   info.push(`<span title="${kind==='tv'?'放送開始':'公開日'}">${ic('cal')}${y}${w.md?'/'+fmtMd(w.md).replace('月',''):''}</span>`);
   if(w.min) info.push(`<span title="上映時間">${ic('clock')}${w.min}分（${lenCls(w.min)}）</span>`);
   if(w.studio) info.push(`<span title="制作">${ic('studio')}${esc(w.studio)}</span>`);
+  loadMal(kind,y);
+  const extH=`<div class="exts">${extLinks(kind,w.orig||w.title,w.added?'':w.wiki,(MAL[kind+'/'+y]||{})[w.id])}</div>`;
   if(w.dir) info.push(`<span title="監督">${ic('mega')}${esc(w.dir)}</span>`);
   if(w.title!==w.orig) info.push(`<span title="台帳の題名">台帳：${esc(w.orig)}</span>`);
   h+=`<div class="info">${info.join('')}</div>`;
+  h+=extH;
   h+=artSection(w,'rv')+artSection(w,'sr');
   if(aw.length||editMode){
     h+=`<h3>${ic('trophy')}受賞歴</h3><ul>`;
@@ -618,6 +638,7 @@ function rvForm(e){
   <label data-k="book ndl"${sh('book','ndl')}>出版社<input type="text" name="publisher" value="${val(e,'publisher')}"></label>
   <label data-k="book ndl"${sh('book','ndl')}>${ic('cal')}発行年<input type="number" name="year" min="1900" max="2100" value="${val(e,'year')}"></label>
   <label data-k="web"${sh('web')}>${ic('cal')}発表日<input type="date" name="date" value="${val(e,'date')}"></label>
+  <label data-k="ndl"${sh('ndl')} class="tall">引用文<textarea name="quote" rows="5" placeholder="任意（資料から引いた文。改行もそのまま表示）">${val(e,'quote')}</textarea></label>
   <label data-k="ndl"${sh('ndl')}>ページ<input type="text" name="pages" placeholder="任意（例：12、15、20）" value="${val(e,'pages')}"></label>
   ${btns}</form>`;
   }
@@ -777,7 +798,7 @@ document.addEventListener('submit',async ev=>{
   }else{
     const s=slot(kind,e.y,e.w);
     if(f.dataset.form==='sr'){
-      const t=fd.type, keep={web:['author','title','media','url'],book:['author','title','media','publisher','url'],ndl:['author','title','book','publisher','pages','url']}[t];
+      const t=fd.type, keep={web:['author','title','media','url'],book:['author','title','media','publisher','url'],ndl:['author','title','book','publisher','pages','url','quote']}[t];
       const r={id:e.isNew?uid():e.id,type:t};
       for(const k of keep) if(fd[k]) r[k]=fd[k];
       if(t==='web'&&fd.date){r.date=fd.date;r.year=+fd.date.slice(0,4)}

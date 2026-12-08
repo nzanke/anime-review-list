@@ -62,7 +62,10 @@ header h1 a{text-decoration:none}
 .th svg{width:14px;height:14px;opacity:.6}
 .row{padding-top:5px!important;padding-bottom:5px!important}
 .len{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:4px;font-size:11px;font-weight:700;border:1px solid var(--movie);color:var(--movie);line-height:1}
-.len.l長{background:var(--movie);color:#fff}.len.l中{background:var(--movie-pale)}.len.none{border-color:transparent}
+.len.l長{background:var(--movie);color:#fff}.len.l中{background:var(--movie-pale)}.len.ext{display:inline-flex;align-items:center;gap:3px;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:0 4px 4px 0;text-decoration:none;color:var(--sub);white-space:nowrap}
+.ext:hover{border-color:var(--acc);color:var(--acc)}
+blockquote.q{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--acc-pale);font-size:14px;line-height:1.75;white-space:pre-wrap;border-radius:0 6px 6px 0}
+.none{border-color:transparent}
 .kd{flex:none;color:var(--movie)}.kd.tv{color:var(--tv)}
 .dt{flex:none;color:var(--sub);font-size:13px;min-width:5.6em}
 .t{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px}
@@ -255,6 +258,16 @@ function more(){
 }
 
 /* ---------- 個別ページ ---------- */
+// 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
+function extLinks(k,title,wiki,mal){
+  const art=wiki||title, [a,sec]=art.split('#');
+  const wu='https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'');
+  const L=[[wu,'Wikipedia']];
+  L.push(mal?['https://myanimelist.net/anime/'+mal,'MyAnimeList']:['https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90)),'MyAnimeList（検索）']);
+  L.push(['https://filmarks.com/search/'+(k==='movie'?'movies':'animes')+'?q='+encodeURIComponent(title),'Filmarks（検索）']);
+  return L.map(([u,n])=>`<a class="ext" href="${u}" target="_blank" rel="noopener">${ic('link')}${n}</a>`).join('');
+}
+
 const fmtDate=r=>r.date?r.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):(r.year||'');
 const artKey=r=>r.date||(r.year?r.year+'-99':'9999');
 function rvLine(r){
@@ -268,19 +281,19 @@ function srLine(r){
   if(t==='ndl') b=`<span class="ti">${link((r.title?`「${esc(r.title)}」`:'')+`『${esc(r.book)}』`)}</span>${r.publisher?` <span class="src">${esc(r.publisher)}</span>`:''}${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}${r.pages?` <span class="y">p.${esc(r.pages)}</span>`:''} <span class="ndl" title="国立国会図書館デジタルコレクション">${ic('lib')}NDL</span>`;
   else if(t==='web') b=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
   else b=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
-  return `<li class="it">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${b}</li>`;
+  return `<li class="it">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${b}${r.quote?`<blockquote class="q">${esc(r.quote)}</blockquote>`:''}</li>`;
 }
 async function showWork(k,y,id){
   $('#search').hidden=true; const el=$('#work'); el.hidden=false;
   el.innerHTML='<div class="none">読み込み中…</div>';
   document.body.style.setProperty('--acc',`var(--${k})`); document.body.style.setProperty('--acc-pale',`var(--${k}-pale)`);
   let cat, ud;
-  let links=[];
-  try{[cat,ud,links]=await Promise.all([getJSON(`catalog/${k}/${y}.json`),getJSON(`data/${k}/${y}.json`,true),getJSON('links/'+encodeURIComponent(id)+'.json').catch(()=>null)])}catch(e){el.innerHTML='<div class="none">読み込めませんでした</div>';return}
+  let links=[], malmap={};
+  try{[cat,ud,links,malmap]=await Promise.all([getJSON(`catalog/${k}/${y}.json`),getJSON(`data/${k}/${y}.json`,true),getJSON('links/'+encodeURIComponent(id)+'.json').catch(()=>null),getJSON(`catalog/mal/${k}/${y}.json`).catch(()=>null)])}catch(e){el.innerHTML='<div class="none">読み込めませんでした</div>';return}
   ud=ud||{w:{},add:[],fix:{}};
   let w=null;
   const c=(cat||[]).find(x=>x[0]===id);
-  if(c) w={id,title:c[1],md:c[2],studio:c[3],dir:c[4],min:c[5]||0};
+  if(c) w={id,title:c[1],md:c[2],studio:c[3],dir:c[4],min:c[5]||0,wiki:c[6]||''};
   else{const a=(ud.add||[]).find(x=>x.id===id); if(a) w={id,title:a.title,md:a.md||'',studio:'',dir:'',min:0,cour:a.cour}}
   if(!w){el.innerHTML=`<a class="back" href="#">${ic('undo')}検索に戻る</a><div class="none">作品が見つかりませんでした</div>`;return}
   const fx=(ud.fix||{})[id]||{}; if(fx.title) w.title=fx.title;
@@ -296,6 +309,7 @@ async function showWork(k,y,id){
   if(w.min) facts.push([ic('clock')+'上映時間',`${w.min}分（${lenCls(w.min)}）`]);
   if(w.dir) facts.push([ic('mega')+'監督',esc(w.dir)]);
   if(w.studio&&w.studio!=='-') facts.push([ic('studio')+'制作',esc(w.studio)]);
+  facts.push([ic('link')+'作品資料',extLinks(k,w.title,c?w.wiki:'',(malmap||{})[id])]);
   let tmap=THUMBS; if(!tmap||!tmap[id]){try{tmap=await getJSON(`catalog/thumbs/${k}/${y}.json`)||{}}catch(e){tmap={}}}
   const pt=thumb(id,'medium',tmap);
   let h=`<a class="back" href="#">${ic('undo')}検索に戻る</a>
