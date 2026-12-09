@@ -205,14 +205,12 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 .dbfold>summary{list-style:none;cursor:pointer}
 .dbfold>summary::-webkit-details-marker{display:none}
 .dbfold>summary h3{display:flex;align-items:center;gap:5px}
-.dbfold>summary h3::after{content:'▸';margin-left:4px;color:var(--sub);font-size:11px}
-.dbfold[open]>summary h3::after{content:'▾'}
 .dbg{list-style:none;border:0!important}
 
 /* ---------- 欄の色分け：色相環をほぼ等間隔に分け、彩度・明度をそろえて調和させる ---------- */
 .sec{--h:222;--s:14%;--c:hsl(var(--h) calc(var(--s) + 30%) 36%);--p:hsl(var(--h) calc(var(--s) + 40%) 96%);--b:hsl(var(--h) calc(var(--s) + 25%) 84%)}
 .s-rv{--h:350;--s:20%}.s-iv{--h:18;--s:22%}.s-md{--h:200;--s:22%}.s-of{--h:152;--s:16%}
-.s-bl{--h:268;--s:16%}.s-sr{--h:222;--s:0%}.s-vd{--h:318;--s:16%}.s-aw{--h:42;--s:26%}.s-db{--h:222;--s:4%}
+.s-bl{--h:268;--s:16%}.s-sr{--h:200;--s:22%}.s-vd{--h:318;--s:16%}.s-aw{--h:42;--s:26%}.s-db{--h:222;--s:4%}
 .sec>h3,.sec>details>summary>h3{color:var(--c)}
 .sec h3 .cnt{margin-left:6px;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:99px;background:var(--p);color:var(--c);border:1px solid var(--b)}
 .sec .add{border-color:var(--b)!important;color:var(--c)!important}
@@ -660,9 +658,11 @@ function worksHtml(k,y,ws){
 // 記事の日付：ネット記事は年月日、紙媒体は年
 const artKey=r=>r.date||(r.year?r.year+'-99':'9999');
 const fmtDate=r=>r.date?r.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):(r.year||'');
-const ART={rv:{name:'レビュー',icon:'doc'},sr:{name:'資料',icon:'lib'}};
-// 資料の欄分け：インタビュー・メディア・公式資料・個人ブログ・その他資料・動画資料。編集で欄を選ぶと r.sec に入り、そちらを優先
-const SECS=[['iv','インタビュー','mic'],['md','メディア','news'],['of','公式資料','badge'],['bl','個人ブログ','blog'],['sr','その他資料','lib'],['vd','動画資料','video']];
+const ART={rv:{name:'レビュー記事',icon:'doc'},sr:{name:'資料',icon:'lib'}};
+// 資料の欄分け：作品評（単独のレビュー記事でない評価・解説）・個人ブログ・インタビュー・対談・公式資料。編集で欄を選ぶと r.sec に入り、そちらを優先
+// 価値付けがわかる欄（受賞歴・レビュー記事・作品評）を先に開いて出し、残り（FOLD）は折りたたむ。メディア・動画資料の欄はやめた
+const SECS=[['sr','作品評','lib'],['bl','個人ブログ','blog'],['iv','インタビュー・対談','mic'],['of','公式資料','badge']];
+const FOLD=new Set(['bl','iv','of','db']), OPEN=new Set();   // 開いた折りたたみ（作品ID:欄）。描き直しても開いたまま
 const BLOG_RE=/(^|\.)(hatenablog\.(com|jp)|hateblo\.jp|hatenadiary\.(com|jp|org)|d\.hatena\.ne\.jp|exblog\.jp|ameblo\.jp|note\.com|note\.mu|blog\.fc2\.com|fc2blog\.(net|us)|blog\.livedoor\.jp|livedoor\.blog|ldblog\.jp|blog\.jp|seesaa\.net|blog\.goo\.ne\.jp|jugem\.jp|cocolog-nifty\.com|blogspot\.com|wordpress\.com|tumblr\.com|muragon\.com|blog\.so-net\.ne\.jp)$/;
 const MEDIA_RE=/(^|\.)(animatetimes\.com|mantan-web\.jp|natalie\.mu|animeanime\.jp|moviewalker\.jp|gigazine\.net|realsound\.jp|eiga\.com|crank-in\.net|ddnavi\.com|webnewtype\.com|fashion-press\.net|nikkei\.com|mikiki\.tokyo\.jp|bijutsutecho\.com|gamebiz\.jp|4gamer\.net|famitsu\.com|ascii\.jp|kstyle\.com|pia\.co\.jp|asahi\.com|style\.fm|animestyle\.jp|p-tina\.net|cinematoday\.jp|oricon\.co\.jp|itmedia\.co\.jp|news\.yahoo\.co\.jp|cinra\.net|qjweb\.jp|febri\.jp|akiba-souken\.com|anime\.eiga\.com|mainichi\.jp|yomiuri\.co\.jp|sankei\.com|chibanippo\.co\.jp|nhk\.or\.jp|withnews\.jp|bunshun\.jp|gendai\.media|president\.jp|toyokeizai\.net|dot\.asahi\.com|lisani\.jp|spice\.eplus\.jp|kai-you\.net|nijimen\.net|otocoto\.jp|thetv\.jp|cinemacafe\.net|tvlife\.jp|animage\.jp|anime-recorder\.com|gamespark\.jp|inside-games\.jp)$/;
 function hostOf(u){try{return new URL(u,location.href).hostname}catch(e){return ''}}
@@ -673,10 +673,10 @@ function autoSec(r){
   const h=hostOf(r.url);
   if(BLOG_RE.test(h)||/ブログ/.test(r.media||'')) return 'bl';
   if(/公式/.test(r.media||'')) return 'of';
-  if(MEDIA_RE.test(h)) return 'md';
+  if(MEDIA_RE.test(h)) return 'iv';                            // ニュースサイトの記事はほぼインタビュー
   return 'sr';
 }
-const secOf=r=>r.sec||autoSec(r);
+const secOf=r=>(r.sec&&r.sec!=='md'&&r.sec!=='vd')?r.sec:autoSec(r);   // 廃止したメディア・動画資料の欄に入れたものは自動の振り分けに
 
 const SRT={web:['ネット記事','globe'],book:['書籍・雑誌','book'],ndl:['NDL','lib']};
 // 引用文：1つなら文字列、複数なら配列で持つ。表示は4行で折りたたみ、押すと全文
@@ -701,12 +701,14 @@ function srLine(r,i,n){
 }
 function artSection(w,t){
   loadLinks(w.id);
-  // 資料の各欄（インタビュー・メディアなど）は、資料の入れ物の中を欄ごとに分けて出したもの
+  // 資料の各欄（作品評・インタビューなど）は、資料の入れ物の中を欄ごとに分けて出したもの
   const st=t==='rv'?'rv':'sr', S=SECS.find(x=>x[0]===t), A=S?{name:S[1],icon:S[2]}:ART[t];
   let list=mergedList(w,kind,w._y,st);
   if(st==='sr') list=list.filter(r=>secOf(r)===t);
   if(st==='sr'&&!list.length&&!editMode) return '';
-  let h=`<section class="sec s-${t}"><h3>${ic(A.icon)}${A.name}${list.length?`<span class="cnt">${list.length}</span>`:''}</h3><ul>`;
+  const fold=FOLD.has(t), op=OPEN.has(w.id+':'+t)||(editing&&editing.w===w.id&&editing.t===st&&(st!=='sr'||list.some(r=>r.id===editing.id)||(editing.isNew&&(editing.sec||'sr')===t)));
+  const hd=`<h3>${ic(A.icon)}${A.name}${list.length?`<span class="cnt">${list.length}</span>`:''}</h3>`;
+  let h=`<section class="sec s-${t}">`+(fold?`<details class="dbfold" data-fold="${esc(w.id)}:${t}"${op?' open':''}><summary>${hd}</summary>`:hd)+'<ul>';
   if(!list.length) h+='<li class="empty">まだありません</li>';
   list.forEach((r,i)=>{
     if(editing&&editing.t===st&&editing.id===r.id){h+='<li>'+rvForm(editing)+'</li>';return}
@@ -720,7 +722,7 @@ function artSection(w,t){
   });
   h+='</ul>';
   h+= editing&&editing.t===st&&editing.isNew&&editing.w===w.id&&(st!=='sr'||(editing.sec||'sr')===t) ? rvForm(editing) : `<button class="add" data-act="addArt" data-t="${st}"${st==='sr'?` data-sec="${t}"`:''}>${ic('plus')}${A.name}を追加</button>`;
-  return h+'</section>';
+  return h+(fold?'</details>':'')+'</section>';
 }
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
 // データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
@@ -778,7 +780,6 @@ function workBody(w,y){
   h+=`<div class="info">${info.join('')}</div>`;
   h+=extH;
   // 作品の独立した個別ページ（検索ページ）へ
-  h+=artSection(w,'rv')+SECS.map(x=>artSection(w,x[0])).join('');
   if(aw.length||editMode){
     h+=`<section class="sec s-aw"><h3>${ic('trophy')}受賞歴${aw.length?`<span class="cnt">${aw.length}</span>`:''}</h3><ul>`;
     if(!aw.length) h+='<li class="empty">まだありません</li>';
@@ -790,9 +791,10 @@ function workBody(w,y){
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
     h+='</section>';
   }
+  h+=artSection(w,'rv')+SECS.map(x=>artSection(w,x[0])).join('');
   {const L=`<ul>`+dbs.map((d,n)=>(n===0||dbs[n-1].g!==d.g?`<li class="dbg">${DBG[d.g]}</li>`:'')+`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i&&!NOFAV.has(d.i)?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
-  // 年表では長いので折りたたむ（個別ページでは開いたまま）
-  h+=SINGLE?`<section class="sec s-db"><h3>${ic('db')}作品データベース<span class="cnt">${dbs.length}</span></h3>${L}</section>`:`<section class="sec s-db"><details class="dbfold"><summary><h3>${ic('db')}作品データベース<span class="cnt">${dbs.length}</span></h3></summary>${L}</details></section>`;}
+  // 年表でも個別ページでも折りたたむ
+  h+=`<section class="sec s-db"><details class="dbfold" data-fold="${esc(w.id)}:db"${OPEN.has(w.id+':db')?' open':''}><summary><h3>${ic('db')}作品データベース<span class="cnt">${dbs.length}</span></h3></summary>${L}</details></section>`;}
   return h+'</div>';
 }
 
@@ -1127,6 +1129,7 @@ window.addEventListener('hashchange',()=>{const sg=parseSingle();if(sg){enterSin
   }else{const k=location.hash.slice(1); setKind(k==='movie'||k==='tv'?k:null);}
   if(CFG.token&&Object.keys(pending).length) scheduleSync();
 })();
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.fold){d.open?OPEN.add(d.dataset.fold):OPEN.delete(d.dataset.fold)}},true);   // 折りたたみの開け閉めを覚える
 </script>
 </body>
 </html>

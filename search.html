@@ -332,7 +332,7 @@ function rvLine(r){
   return `<li class="it">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span> ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}</li>`;
 }
 // 資料の欄分け：インタビュー・メディア・公式資料・個人ブログ・その他資料・動画資料。編集で欄を選ぶと r.sec に入り、そちらを優先
-const SECS=[['iv','インタビュー','mic'],['md','メディア','news'],['of','公式資料','badge'],['bl','個人ブログ','blog'],['sr','その他資料','lib'],['vd','動画資料','video']];
+const SECS=[['sr','作品評','lib'],['bl','個人ブログ','blog'],['iv','インタビュー・対談','mic'],['of','公式資料','badge']];
 const BLOG_RE=/(^|\.)(hatenablog\.(com|jp)|hateblo\.jp|hatenadiary\.(com|jp|org)|d\.hatena\.ne\.jp|exblog\.jp|ameblo\.jp|note\.com|note\.mu|blog\.fc2\.com|fc2blog\.(net|us)|blog\.livedoor\.jp|livedoor\.blog|ldblog\.jp|blog\.jp|seesaa\.net|blog\.goo\.ne\.jp|jugem\.jp|cocolog-nifty\.com|blogspot\.com|wordpress\.com|tumblr\.com|muragon\.com|blog\.so-net\.ne\.jp)$/;
 const MEDIA_RE=/(^|\.)(animatetimes\.com|mantan-web\.jp|natalie\.mu|animeanime\.jp|moviewalker\.jp|gigazine\.net|realsound\.jp|eiga\.com|crank-in\.net|ddnavi\.com|webnewtype\.com|fashion-press\.net|nikkei\.com|mikiki\.tokyo\.jp|bijutsutecho\.com|gamebiz\.jp|4gamer\.net|famitsu\.com|ascii\.jp|kstyle\.com|pia\.co\.jp|asahi\.com|style\.fm|animestyle\.jp|p-tina\.net|cinematoday\.jp|oricon\.co\.jp|itmedia\.co\.jp|news\.yahoo\.co\.jp|cinra\.net|qjweb\.jp|febri\.jp|akiba-souken\.com|anime\.eiga\.com|mainichi\.jp|yomiuri\.co\.jp|sankei\.com|chibanippo\.co\.jp|nhk\.or\.jp|withnews\.jp|bunshun\.jp|gendai\.media|president\.jp|toyokeizai\.net|dot\.asahi\.com|lisani\.jp|spice\.eplus\.jp|kai-you\.net|nijimen\.net|otocoto\.jp|thetv\.jp|cinemacafe\.net|tvlife\.jp|animage\.jp|anime-recorder\.com|gamespark\.jp|inside-games\.jp)$/;
 function hostOf(u){try{return new URL(u,location.href).hostname}catch(e){return ''}}
@@ -343,10 +343,10 @@ function autoSec(r){
   const h=hostOf(r.url);
   if(BLOG_RE.test(h)||/ブログ/.test(r.media||'')) return 'bl';
   if(/公式/.test(r.media||'')) return 'of';
-  if(MEDIA_RE.test(h)) return 'md';
+  if(MEDIA_RE.test(h)) return 'iv';
   return 'sr';
 }
-const secOf=r=>r.sec||autoSec(r);
+const secOf=r=>(r.sec&&r.sec!=='md'&&r.sec!=='vd')?r.sec:autoSec(r);
 function srLine(r){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
   let b='';
@@ -388,7 +388,7 @@ async function showWork(k,y,id){
   <div class="wh${pt?' hasp':''}">${pt?`<img class="poster" src="${pt}" alt="">`:''}<span class="kind">${ic(k==='tv'?'tv':'film')}${k==='tv'?'テレビアニメ':'アニメ映画'}${SOSHU[id]?'<span class="tag">総集編</span>':''}</span><h2>${esc(w.title)}</h2>
   <dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
   const sec=(icon,name,list,fn)=>list.length?`<div class="sec"><h3>${ic(icon)}${name}<span class="n">${list.length}件</span></h3><ul>${list.map(fn).join('')}</ul></div>`:'';
-  h+=sec('doc','レビュー',rv,rvLine)+SECS.map(([k,n,ico])=>sec(ico,n,sr.filter(r=>secOf(r)===k),srLine)).join('')+sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`)+sec('db','作品データベース',dbs,(d,n)=>(n===0||dbs[n-1].g!==d.g?`<li class="dbg">${DBG[d.g]}</li>`:'')+`<li class="it dbr"><span class="ico dbi">${d.i&&!NOFAV.has(d.i)?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></li>`);
+  h+=sec('trophy','受賞歴',aw,a=>`<li class="it awi"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</li>`)+sec('doc','レビュー記事',rv,rvLine)+SECS.map(([k,n,ico])=>sec(ico,n,sr.filter(r=>secOf(r)===k),srLine)).join('')+sec('db','作品データベース',dbs,(d,n)=>(n===0||dbs[n-1].g!==d.g?`<li class="dbg">${DBG[d.g]}</li>`:'')+`<li class="it dbr"><span class="ico dbi">${d.i&&!NOFAV.has(d.i)?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></li>`);
   if(!rv.length&&!sr.length&&!aw.length) h+='<div class="none">まだ記事は登録されていません。</div>';
   el.innerHTML=h;
   document.title=w.title+'｜アニメレビュー索引';
