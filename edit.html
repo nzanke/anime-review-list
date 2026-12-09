@@ -746,7 +746,7 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   L.push({i:'sakuhin',t:title,s:'作品DB',u:lucky(title,'sakuhindb.com/janime')});
   if(y&&+y<=1979) L.push({i:'animemorial',t:title,s:'アニメモリアル',u:lucky(title,'animemorial.net/ja')});   // 1950〜70年代の作品のサイト
   if(y&&+y<=1977) L.push({i:'eigashi',t:title,s:'ウェブ版『日本アニメーション映画史』',u:lucky(title,'nihon-animation-eigashi.com')});   // 元の本は1977年までを扱う
-  L.push({i:'keyframe',t:title,s:'Keyframe Staff List',u:x.kf?'https://keyframe-staff-list.com/staff/'+encodeURIComponent(x.kf):lucky(title,'keyframe-staff-list.com')});
+  L.push({i:'keyframe',t:title,s:'Keyframe Staff List',u:x.kf?'https://keyframe-staff-list.com/staff/'+encodeURIComponent(x.kf):'https://keyframe-staff-list.com/staff-lists?q='+encodeURIComponent(title)+'&status=NOT_YET_RELEASED%2CIN_PROGRESS%2CFINISHED%2CPARTIAL%2CCOMPLETED%2CVERIFIED&sort=popularity_-1'});
   L.push({i:'staffdb',t:title,s:'アニメスタッフデータベース',u:lucky(title,'seesaawiki.jp/w/radioi_34/d')});
   if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース',u:lucky(title,'db.eiren.org/contents')});
   // 海外のデータベース（Wikidata の番号がわかった作品だけ。番号がなければ行を出さない）
@@ -755,7 +755,7 @@ function dbItems(k,title,wiki,mal,fm,x,y){
     const pair={tm:'tt',tt:'tm',tv:'tvm',tvm:'tv',trm:'trs',trs:'trm'}, mv=new Set(['tm','tvm','trm']);
     if(pair[kk]&&x[pair[kk]]&&(k==='movie')!==mv.has(kk)) return;
     if(x[kk]) L.push({i,t:title,s:n,u:f(x[kk])})});
-  L.forEach(d=>{if(d.u.startsWith('https://www.google.com/search')&&!/（検索）$/.test(d.s)) d.s+='（検索）'});
+  L.forEach(d=>{if((d.u.startsWith('https://www.google.com/search')||d.u.includes('keyframe-staff-list.com/staff-lists?'))&&!/（検索）$/.test(d.s)) d.s+='（検索）'});
   // 小見出しで3つに分ける（国内のアニメ・国内の映画・海外）。同じ組の中は今までの並び
   const G={wiki:0,animetaizen:0,mediaarts:0,syoboi:0,animehack:0,sakuhin:0,animemorial:0,eigashi:0,staffdb:0,filmarks:1,eiga:1,allcinema:1,yahoo:1,kinenote:1,eiren:1,mal:2,anilist:2,keyframe:2,anidb:2,ann:2,kitsu:2,animeplanet:2,livechart:2,notifymoe:2,anisearch:2,animeclick:2,acdb:2,imdb:2,tmdb:2,tvdb:2,trakt:2,letterboxd:2,rottentomatoes:2,bangumi:2,douban:2,bahamut:2,csfd:2,kinobox:2,kinopoisk:2,filmaffinity:2,allocine:2,ofdb:2,filmweb:2};
   L.forEach((d,n)=>{d.g=G[d.i]??0;d.n=n}); L.sort((a,b)=>a.g-b.g||a.n-b.n);
