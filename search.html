@@ -288,6 +288,17 @@ function more(){
 // 作品の外部リンク：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品名で検索）
 // データベースの欄：ウィキペディア（台帳の記事名）、マイアニメリスト（AniList から取った番号）、Filmarks（作品ページ、なければ作品名で検索）
 // 番号のない作品は、そのサイトの作品ページに絞った Google 検索へ
+// 文字列を EUC-JP でURLの形にする（アニメスタッフデータベース＝seesaawiki の検索用）。変換表はブラウザの EUC-JP 読み取り機能から初回だけ作る
+let EUCMAP=null;
+function eucURI(str){
+  if(!EUCMAP){EUCMAP=new Map();const td=new TextDecoder('euc-jp');
+    for(let a=0xA1;a<=0xFE;a++)for(let b=0xA1;b<=0xFE;b++){const c=td.decode(new Uint8Array([a,b]));if(c.length===1&&c!=='\uFFFD'&&!EUCMAP.has(c))EUCMAP.set(c,[a,b])}
+    for(let b=0xA1;b<=0xDF;b++){const c=td.decode(new Uint8Array([0x8E,b]));if(c.length===1)EUCMAP.set(c,[0x8E,b])}}
+  let o='';for(const ch of str){const cp=ch.codePointAt(0);
+    if(cp<0x80) o+=encodeURIComponent(ch);
+    else{const b=EUCMAP.get(ch)||EUCMAP.get(ch.normalize('NFKC'));if(b) o+=b.map(x=>'%'+x.toString(16).toUpperCase()).join('')}}
+  return o;
+}
 const lucky=(q,site)=>'https://www.google.com/search?q='+encodeURIComponent(q+' site:'+site);
 const NOFAV=new Set(['kitsu','notifymoe','bangumi']);   // 公式アイコンがないサイト（データベースの印を出す）
 const DBG=['国内データベース（アニメ）','国内データベース（映画）','海外データベース'];
@@ -311,7 +322,7 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   if(y&&+y<=1979) L.push({i:'animemorial',t:title,s:'アニメモリアル',u:lucky(title,'animemorial.net/ja')});   // 1950〜70年代の作品のサイト
   if(y&&+y<=1977) L.push({i:'eigashi',t:title,s:'ウェブ版『日本アニメーション映画史』',u:'https://www.nihon-animation-eigashi.com/work-db/item/search?page=1&query='+encodeURIComponent(title)});   // 元の本は1977年までを扱う
   L.push({i:'keyframe',t:title,s:'Keyframe Staff List',u:x.kf?'https://keyframe-staff-list.com/staff/'+encodeURIComponent(x.kf):'https://keyframe-staff-list.com/staff-lists?q='+encodeURIComponent(title)+'&status=NOT_YET_RELEASED%2CIN_PROGRESS%2CFINISHED%2CPARTIAL%2CCOMPLETED%2CVERIFIED&sort=popularity_-1'});
-  L.push({i:'staffdb',t:title,s:'アニメスタッフデータベース',u:lucky(title,'seesaawiki.jp/w/radioi_34/d')});
+  L.push({i:'staffdb',t:title,s:'アニメスタッフデータベース',u:'https://seesaawiki.jp/w/radioi_34/search?keywords='+eucURI(title)});
   if(k==='movie') L.push({i:'eiren',t:title,s:'映連データベース',u:'https://db.eiren.org/search?search_type=2&search_key='+encodeURIComponent(title)});
   // 海外のデータベース（Wikidata の番号がわかった作品だけ。番号がなければ行を出さない）
   [['ad','anidb','AniDB',v=>'https://anidb.net/anime/'+v],['ann','ann','Anime News Network',v=>'https://www.animenewsnetwork.com/encyclopedia/anime.php?id='+v],['kt','kitsu','Kitsu',v=>'https://kitsu.app/anime/'+v],['ap','animeplanet','Anime-Planet',v=>'https://www.anime-planet.com/anime/'+v],['lc','livechart','LiveChart',v=>'https://www.livechart.me/anime/'+v],['nm','notifymoe','notify.moe',v=>'https://notify.moe/anime/'+v],['as','anisearch','aniSearch',v=>'https://www.anisearch.com/anime/'+v],['acl','animeclick','AnimeClick',v=>'https://www.animeclick.it/anime/'+v+'/_'],['acd','acdb','Anime Characters Database',v=>'https://www.animecharactersdatabase.com/source.php?id='+v],['im','imdb','IMDb',v=>'https://www.imdb.com/title/'+v+'/'],['tm','tmdb','TMDb',v=>'https://www.themoviedb.org/movie/'+v],['tt','tmdb','TMDb',v=>'https://www.themoviedb.org/tv/'+v],['tv','tvdb','TheTVDB',v=>'https://thetvdb.com/dereferrer/series/'+v],['tvm','tvdb','TheTVDB',v=>'https://thetvdb.com/dereferrer/movie/'+v],['trs','trakt','Trakt',v=>'https://trakt.tv/'+v],['trm','trakt','Trakt',v=>'https://trakt.tv/movies/'+v],['lb','letterboxd','Letterboxd',v=>'https://letterboxd.com/film/'+v+'/'],['rt','rottentomatoes','Rotten Tomatoes',v=>'https://www.rottentomatoes.com/'+v],['bg','bangumi','Bangumi（中国）',v=>'https://bgm.tv/subject/'+v],['dbn','douban','豆瓣（中国）',v=>'https://movie.douban.com/subject/'+v+'/'],['bh','bahamut','巴哈姆特ACG（台湾）',v=>'https://acg.gamer.com.tw/acgDetail.php?s='+v],['cs','csfd','ČSFD（チェコ）',v=>'https://www.csfd.cz/film/'+v],['kb','kinobox','Kinobox（チェコ）',v=>'https://www.kinobox.cz/film/'+v],['kp','kinopoisk','Kinopoisk（ロシア）',v=>'https://www.kinopoisk.ru/film/'+v+'/'],['fa','filmaffinity','FilmAffinity（スペイン）',v=>'https://www.filmaffinity.com/es/film'+v+'.html'],['alc','allocine','AlloCiné（フランス）',v=>'https://www.allocine.fr/film/fichefilm_gen_cfilm='+v+'.html'],['of','ofdb','OFDb（ドイツ）',v=>'https://www.ofdb.de/film/'+v],['fw','filmweb','Filmweb（ポーランド）',v=>'https://www.filmweb.pl/film?Id='+v]].forEach(([kk,i,n,f])=>{
@@ -320,7 +331,7 @@ function dbItems(k,title,wiki,mal,fm,x,y){
     if(pair[kk]&&x[pair[kk]]&&(k==='movie')!==mv.has(kk)) return;
     if(x[kk]) L.push({i,t:title,s:n,u:f(x[kk])})});
   // 作品名で検索するリンクは、名前の後ろに虫眼鏡の印（d.q）
-  L.forEach(d=>{d.q=/（検索）$/.test(d.s)||d.u.startsWith('https://www.google.com/search')||/keyframe-staff-list\.com\/staff-lists\?|animedb\.jp\/index\.php\/searchdata\/\?mode=syousai|mediaarts-db\.artmuseums\.go\.jp\/all\?|cal\.syoboi\.jp\/find\?|eiga\.com\/search\/|filmarks\.com\/search\/|kinenote\.com\/main\/public\/cinema\/search_result|db\.eiren\.org\/search\?|sakuhindb\.com\/anime\/search|nihon-animation-eigashi\.com\/work-db\/item\/search|anikore\.jp\/anime_title\//.test(d.u);d.s=d.s.replace(/（検索）$/,'')});
+  L.forEach(d=>{d.q=/（検索）$/.test(d.s)||d.u.startsWith('https://www.google.com/search')||/keyframe-staff-list\.com\/staff-lists\?|animedb\.jp\/index\.php\/searchdata\/\?mode=syousai|mediaarts-db\.artmuseums\.go\.jp\/all\?|cal\.syoboi\.jp\/find\?|eiga\.com\/search\/|filmarks\.com\/search\/|kinenote\.com\/main\/public\/cinema\/search_result|db\.eiren\.org\/search\?|sakuhindb\.com\/anime\/search|nihon-animation-eigashi\.com\/work-db\/item\/search|seesaawiki\.jp\/w\/radioi_34\/search|anikore\.jp\/anime_title\//.test(d.u);d.s=d.s.replace(/（検索）$/,'')});
   // 小見出しで3つに分ける（国内のアニメ・国内の映画・海外）。同じ組の中は今までの並び
   const G={wiki:0,animetaizen:0,mediaarts:0,syoboi:0,animehack:0,sakuhin:0,anikore:0,animemorial:0,eigashi:0,staffdb:0,filmarks:1,eiga:1,allcinema:1,yahoo:1,kinenote:1,eiren:1,mal:2,anilist:2,keyframe:2,anidb:2,ann:2,kitsu:2,animeplanet:2,livechart:2,notifymoe:2,anisearch:2,animeclick:2,acdb:2,imdb:2,tmdb:2,tvdb:2,trakt:2,letterboxd:2,rottentomatoes:2,bangumi:2,douban:2,bahamut:2,csfd:2,kinobox:2,kinopoisk:2,filmaffinity:2,allocine:2,ofdb:2,filmweb:2};
   L.forEach((d,n)=>{d.g=G[d.i]??0;d.n=n}); L.sort((a,b)=>a.g-b.g||a.n-b.n);
