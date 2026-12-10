@@ -207,6 +207,10 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 .dbfold>summary{list-style:none;cursor:pointer}
 .dbfold>summary::-webkit-details-marker{display:none}
 .dbfold>summary h3{display:flex;align-items:center;gap:5px}
+.dbfold>summary::before{display:none}   /* 開閉の印は行の先頭でなく右端に */
+.dbfold>summary h3{flex:1}
+.dbfold>summary h3::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);flex:none;margin-right:4px;transition:transform .12s}
+.dbfold[open]>summary h3::after{transform:rotate(-135deg)}
 .dbg{list-style:none;border:0!important}
 
 /* ---------- 欄の色分け：色相環をほぼ等間隔に分け、彩度・明度をそろえて調和させる ---------- */
