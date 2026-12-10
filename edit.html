@@ -694,7 +694,7 @@ function qFields(e,ph){const Q=qList(e.v&&e.v.quote);return (Q.length?Q:['']).ma
 function qCollect(f){const Q=[...f.querySelectorAll('textarea[name=quote]')].map(x=>x.value.trim()).filter(Boolean);return Q.length>1?Q:(Q[0]||'')}
 function srLine(r,i,n){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
-  const iv=secOf(r)==='iv', kq=x=>iv?x:`「${x}」`;   // インタビュー・対談は著者を出さないので、記事名のカギかっこも要らない
+  const iv=['iv','of'].includes(secOf(r)), kq=x=>iv?x:`「${x}」`;   // インタビュー・対談と公式資料は著者を出さないので、記事名のカギかっこも要らない
   let body='';
   if(t==='ndl'){
     const parts=[];

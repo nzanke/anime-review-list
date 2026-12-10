@@ -365,7 +365,7 @@ function autoSec(r){
 const secOf=r=>(r.sec&&r.sec!=='md'&&r.sec!=='vd')?r.sec:autoSec(r);
 function srLine(r){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
-  const iv=secOf(r)==='iv', kq=x=>iv?x:`「${x}」`;   // インタビュー・対談は著者もカギかっこも出さない
+  const iv=['iv','of'].includes(secOf(r)), kq=x=>iv?x:`「${x}」`;   // インタビュー・対談と公式資料は著者もカギかっこも出さない
   let b='';
   if(t==='ndl') b=`<span class="ti">${link((r.title?kq(esc(r.title)):'')+`『${esc(r.book)}』`)}</span>${r.publisher?` <span class="src">${esc(r.publisher)}</span>`:''}${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}${r.pages?` <span class="y">p.${esc(r.pages)}</span>`:''} <span class="ndl" title="国立国会図書館デジタルコレクション">${ic('lib')}NDL</span>`;
   else if(t==='web') b=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
