@@ -210,7 +210,10 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 /* ---------- 欄の色分け：色相環をほぼ等間隔に分け、彩度・明度をそろえて調和させる ---------- */
 .sec{--h:222;--s:14%;--c:hsl(var(--h) calc(var(--s) + 30%) 36%);--p:hsl(var(--h) calc(var(--s) + 40%) 96%);--b:hsl(var(--h) calc(var(--s) + 25%) 84%)}
 .s-rv{--h:350;--s:20%}.s-iv{--h:18;--s:22%}.s-md{--h:200;--s:22%}.s-of{--h:152;--s:16%}
-.s-bl{--h:268;--s:16%}.s-sr{--h:200;--s:22%}.s-vd{--h:318;--s:16%}.s-aw{--h:42;--s:26%}.s-db{--h:222;--s:4%}
+.s-bl{--h:268;--s:16%}.s-sr{--h:200;--s:22%}.s-vd{--h:318;--s:16%}.s-aw{--h:42;--s:26%}.s-db{--h:222;--s:4%}.s-vod{--h:170;--s:24%}
+.vrow{display:flex;gap:8px;align-items:flex-start;padding:5px 0}.vt{flex:none;width:4.2em;font-size:12px;color:var(--sub);padding-top:3px}.vchips{display:flex;flex-wrap:wrap;gap:5px}
+.vchip{font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid hsl(var(--h) var(--s) 70%);background:hsl(var(--h) var(--s) 96%);color:inherit;text-decoration:none}.vchip.on{background:hsl(var(--h) 40% 88%);font-weight:700}
+.vnote{font-size:11.5px;color:var(--sub);margin-top:4px}.vnote a{color:inherit}
 .sec>h3,.sec>details>summary>h3{color:var(--c)}
 .sec h3 .cnt{margin-left:6px;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:99px;background:var(--p);color:var(--c);border:1px solid var(--b)}
 .sec .add{border-color:var(--b)!important;color:var(--c)!important}
@@ -351,7 +354,8 @@ const courOf=md=>{let m=parseInt(md,10),d=parseInt((md||'').split('-')[1],10)||0
 const CATV='20261209-0713';
 let CFG=LS.get('arl-cfg',{token:''});
 const MAL={}, FM={};   // FM："movie/1981" -> {作品ID: Filmarksの作品ページ（a…/m…）}
-const EXT={};
+const EXT={}, VOD={};
+function loadVod(k,y){const key=k+'/'+y;if(VOD[key]!==undefined) return;VOD[key]={};fetch(`catalog/vod/${k}/${y}.json?d=${new Date().toISOString().slice(0,10)}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){VOD[key]=d;render()}}).catch(()=>{})}   // JustWatch の配信先（毎週更新）
 function loadExt(k,y){const key=k+'/'+y;if(EXT[key]!==undefined) return;EXT[key]={};fetch(`catalog/ext/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){EXT[key]=d;render()}}).catch(()=>{})}   // Wikidata の作品番号（allcinema・映画.com など）
 function loadFm(k,y){const key=k+'/'+y;if(FM[key]!==undefined) return;FM[key]={};fetch(`catalog/filmarks/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){FM[key]=d;render()}}).catch(()=>{})}   // "movie/1981" -> {作品ID: マイアニメリストの番号}
 function loadMal(k,y){const key=k+'/'+y;if(MAL[key]!==undefined) return;MAL[key]={};fetch(`catalog/mal/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){MAL[key]=d;render()}}).catch(()=>{})}
@@ -763,6 +767,23 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   L.forEach((d,n)=>{d.g=G[d.i]??0;d.n=n}); L.sort((a,b)=>a.g-b.g||a.n-b.n);
   return L;
 }
+// 配信の欄：JustWatch（日本）で見つかった配信先を、見放題・無料・レンタル・購入に分けて並べる。dアニメストアは JustWatch にないので検索リンク
+const VT=[['FLATRATE','見放題'],['FREE','無料'],['ADS','無料'],['RENT','レンタル'],['BUY','購入']];
+const VNAME={'Amazon Prime Video':'Prime Video','Amazon Video':'Prime Video','dAnime Amazon Channel':'dアニメストア for Prime Video','Anime Times Amazon Channel':'アニメタイムズ（Prime Video）','FOD Channel Amazon Channel':'FODチャンネル（Prime Video）','Disney Plus':'ディズニープラス','Apple TV Store':'Apple TV','Apple TV':'Apple TV','Google Play Movies':'Google Play','Rakuten TV':'楽天TV','Lemino':'Lemino','DMM TV':'DMM TV','ABEMA':'ABEMA','Bandai Channel':'バンダイチャンネル','Hulu':'Hulu','Netflix':'Netflix','U-NEXT':'U-NEXT','FOD':'FOD','TELASA':'TELASA'};
+function vodSection(w,y,k){
+  const v=(VOD[k+'/'+y]||{})[w.id], q=encodeURIComponent(w.orig||w.title);
+  const groups={};
+  for(const [n,sn,t,u] of (v&&v.o)||[]){
+    const T=VT.find(x=>x[0]===t); if(!T) continue;
+    const nm=VNAME[n.replace(/\s*(Standard |Basic )?with Ads$/,'')]||n.replace(/\s*(Standard |Basic )?with Ads$/,'');
+    const g=groups[T[1]]=groups[T[1]]||new Map(); if(!g.has(nm)) g.set(nm,u);
+  }
+  const hasD=((v&&v.o)||[]).some(o=>o[1]==='dan');
+  const rows=['見放題','無料','レンタル','購入'].filter(t=>groups[t]).map(t=>`<li class="vrow"><span class="vt">${t}</span><span class="vchips">${[...groups[t]].map(([nm,u])=>`<a class="vchip" href="${esc(u)}" target="_blank" rel="noopener">${esc(nm)}</a>`).join('')}</span></li>`).join('');
+  const jw=v?`https://www.justwatch.com${encodeURI(v.p)}`:`https://www.justwatch.com/jp/%E6%A4%9C%E7%B4%A2?q=${q}`;
+  const loaded=VOD[k+'/'+y]&&Object.keys(VOD[k+'/'+y]).length;
+  return `<section class="sec s-vod"><h3>${ic('tv')}配信</h3><ul>${rows||`<li class="empty">${loaded?'JustWatch では配信先が見つかりませんでした':'まだ調べていません'}</li>`}<li class="vrow"><span class="vt">dアニメ</span><span class="vchips"><a class="vchip${hasD?' on':''}" href="https://animestore.docomo.ne.jp/animestore/sch_pc?searchKey=${q}" target="_blank" rel="noopener">dアニメストア${hasD?'：配信あり':'（検索）'}</a></span></li></ul><div class="vnote"><a href="${esc(jw)}" target="_blank" rel="noopener">JustWatch で${v?'詳しく見る':'探す'}</a>　毎週更新${v&&v.m==='title'?'・題名と年で照合':''}</div></section>`;
+}
 function workBody(w,y){
   w._y=y;
   const aw=w.aw.slice().sort((a,b)=>(a.year||9999)-(b.year||9999));
@@ -772,7 +793,7 @@ function workBody(w,y){
   if(w.min) info.push(`<span title="上映時間">${ic('clock')}${w.min}分（${lenCls(w.min)}）</span>`);
   if(w.studio) info.push(`<span title="制作">${ic('studio')}${esc(w.studio)}</span>`);
   loadMal(kind,y);
-  loadFm(kind,y); loadExt(kind,y);
+  loadFm(kind,y); loadExt(kind,y); loadVod(kind,y);
   const dbs=dbItems(kind,w.orig||w.title,w.added?'':w.wiki,(MAL[kind+'/'+y]||{})[w.id],(FM[kind+'/'+y]||{})[w.id],(EXT[kind+'/'+y]||{})[w.id],y);
   const extH=`<div class="exts"><a class="ext page" href="./edit.html#w/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a></div>`;
   if(w.dir) info.push(`<span title="監督">${ic('mega')}${esc(w.dir)}</span>`);
@@ -791,7 +812,7 @@ function workBody(w,y){
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
     h+='</section>';
   }
-  h+=artSection(w,'rv')+SECS.map(x=>artSection(w,x[0])).join('');
+  h+=artSection(w,'rv')+artSection(w,'sr')+vodSection(w,y,kind)+SECS.filter(x=>x[0]!=='sr').map(x=>artSection(w,x[0])).join('');   // 配信は開いた欄の最後（折りたたむ欄の前）
   {const L=`<ul>`+dbs.map((d,n)=>(n===0||dbs[n-1].g!==d.g?`<li class="dbg">${DBG[d.g]}</li>`:'')+`<li class="rv dbr"><span class="txt"><span class="ico dbi">${d.i&&!NOFAV.has(d.i)?`<img class="fav" src="img/fav/${d.i}.png" alt="" width="14" height="14" loading="lazy">`:ic('db')}</span><span class="ti"><a href="${esc(d.u)}" target="_blank" rel="noopener">「${esc(d.t)}」</a></span> <span class="src">${esc(d.s)}</span></span></li>`).join('')+'</ul>';
   // 年表でも個別ページでも折りたたむ
   h+=`<section class="sec s-db"><details class="dbfold" data-fold="${esc(w.id)}:db"${OPEN.has(w.id+':db')?' open':''}><summary><h3>${ic('db')}作品データベース<span class="cnt">${dbs.length}</span></h3></summary>${L}</details></section>`;}
