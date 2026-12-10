@@ -11,59 +11,39 @@ toSearch(); addEventListener('hashchange',toSearch);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@300;700;900&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"UD英数";src:url(lib/fonts/biz-udgothic-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}
 @font-face{font-family:"UD英数";src:url(lib/fonts/biz-udgothic-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}
 @font-face{font-family:"UDかっこ";src:url(lib/fonts/biz-udgothic-kakko-400.ttf) format("truetype");font-weight:400;font-display:swap;unicode-range:U+300C-300F}   /* カギかっこだけ等幅の全角（題名に密着しないように） */
 @font-face{font-family:"UDかっこ";src:url(lib/fonts/biz-udgothic-kakko-700.ttf) format("truetype");font-weight:700;font-display:swap;unicode-range:U+300C-300F}
-:root{--head:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;--ui:"UD英数","UDかっこ","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;
-  --ink:hsl(222 24% 18%);--sub:hsl(222 10% 46%);--line:hsl(222 16% 88%);--bg:hsl(222 20% 97%);--card:#fff;
-  --night:hsl(232 42% 13%);--gold:hsl(42 62% 62%);
-  --movie:hsl(230 45% 38%);--movie-pale:hsl(230 45% 95%);--tv:hsl(170 45% 28%);--tv-pale:hsl(170 35% 94%);--srch:hsl(4 45% 40%);--srch-pale:hsl(4 55% 96%)}
+:root{--head:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;--ui:"UD英数","UDかっこ","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif}
+/* 国立国会図書館デジタルコレクションのトップを手本にした灰色の画面 */
 *{box-sizing:border-box}
-body{margin:0;font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
-h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:.02em}
-svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.wrap{max-width:820px;margin:0 auto;padding:0 18px}
-
-/* ヒーロー：紺の帯 */
-.hero{position:relative;overflow:hidden;background:var(--night);color:#fff;isolation:isolate}
-.hero .wrap{padding-top:44px;padding-bottom:40px;text-align:center}
-.hero h1{font-size:clamp(28px,8vw,44px);line-height:1.25;margin:0}
-form.q{margin:24px auto 0;max-width:520px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:6px;padding:4px 4px 4px 12px}
-form.q svg{color:var(--sub);font-size:18px;flex:none}
-form.q input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;color:var(--ink);padding:8px 0}
-form.q button{flex:none;border:0;border-radius:4px;background:var(--night);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 18px;cursor:pointer}
-form.q button:hover{background:hsl(232 42% 22%)}
-
-/* 入口 */
-main.wrap{padding-top:28px;padding-bottom:40px}
-.doors{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.doors a{display:block;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-family:var(--head);font-weight:700;font-size:18px}
-.doors a:hover{color:var(--movie)}
+html,body{background:#4f4f4f}
+body{margin:0;font-family:var(--ui);color:#e6e6e6;font-size:15px;line-height:1.6}
+header{background:#383838;padding:56px 20px 50px;text-align:center}
+h1{margin:0;font-family:var(--head);font-weight:300;font-size:clamp(26px,6.4vw,34px);letter-spacing:.04em;color:#e6e6e6}
+main{max-width:932px;margin:0 auto;padding:40px 20px 60px}
+form.q{display:flex;height:48px}
+form.q input{flex:1;min-width:0;border:0;border-radius:0;outline:0;background:#5e5e5e;color:#fff;font:inherit;font-size:16px;padding:0 16px}
+form.q input::placeholder{color:#c2c2c2}
+form.q input:focus{background:#666}
+form.q button{flex:none;width:88px;border:0;border-radius:0;background:#fff;color:#4f4f4f;font:inherit;font-size:15px;cursor:pointer}
+form.q button:hover{background:#e8e8e8}
+.more{margin-top:28px;text-align:center}
+.more a{display:inline-block;padding:7px 22px;border:1px solid #9a9a9a;border-radius:999px;color:#e6e6e6;text-decoration:none;font-size:15px}
+.more a:hover{background:#fff;color:#4f4f4f;border-color:#fff}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
-</svg>
-<header class="hero">
-  <div class="wrap">
-    <h1>アニメレビュー索引</h1>
-    <form class="q" action="./search.html" method="get" role="search">
-      <svg class="i"><use href="#i-search"/></svg>
-      <input name="q" type="search" placeholder="作品名・監督・スタジオ" autocomplete="off" enterkeyhint="search" aria-label="検索">
-      <button type="submit">探す</button>
-    </form>
-  </div>
-</header>
-<main class="wrap">
-  <nav class="doors">
-    <a class="sr" href="./search.html">検索で探す</a>
-    <a href="./edit.html#movie">アニメ映画</a>
-    <a class="tv" href="./edit.html#tv">テレビアニメ</a>
-  </nav>
+<header><h1>アニメレビュー索引</h1></header>
+<main>
+  <form class="q" action="./search.html" method="get" role="search">
+    <input name="q" type="search" placeholder="作品名・監督・スタジオ" autocomplete="off" enterkeyhint="search" aria-label="検索">
+    <button type="submit">検索</button>
+  </form>
+  <div class="more"><a href="./edit.html">年表で見る</a></div>
 </main>
 </body>
 </html>
