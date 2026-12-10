@@ -119,6 +119,7 @@ footer#credit{font-size:11px;color:var(--sub);padding:18px 14px 30px;line-height
 .dbg{list-style:none;font-size:12px;font-weight:700;color:var(--sub);margin:10px 0 2px;padding:0;border:0!important}
 .dbg:first-child{margin-top:2px}
 .srq{display:inline-flex;vertical-align:-2px;margin-left:3px;opacity:.6}.srq .i{width:12px;height:12px}
+.sfav{width:14px;height:14px;border-radius:3px;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -344,7 +345,7 @@ const fmtDate=r=>r.date?r.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3'):(r.
 const artKey=r=>r.date||(r.year?r.year+'-99':'9999');
 function rvLine(r){
   const ti=`「${esc(r.title)}」`, d=fmtDate(r);
-  const src=r.type==='web'?`<span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>`:`<span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>`;
+  const src=r.type==='web'?`<span class="src"><span class="ico">${siteIco(r.url)}</span>${esc(r.media)}</span>`:`<span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>`;
   return `<li class="it">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span> ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}</li>`;
 }
 // 資料の欄分け：インタビュー・メディア・公式資料・個人ブログ・その他資料・動画資料。編集で欄を選ぶと r.sec に入り、そちらを優先
@@ -363,12 +364,15 @@ function autoSec(r){
   return 'sr';
 }
 const secOf=r=>(r.sec&&r.sec!=='md'&&r.sec!=='vd')?r.sec:autoSec(r);
+// ブログサービスの記事は、サイト名の前の地球の印の代わりにそのサービスの公式アイコン（img/fav/b-*.png）
+const BLOGFAV=[[/(^|\.)(hatenablog\.(com|jp)|hateblo\.jp|hatenadiary\.(com|jp|org)|d\.hatena\.ne\.jp)$/,'b-hatena'],[/(^|\.)ameblo\.jp$/,'b-ameba'],[/(^|\.)note\.(com|mu)$/,'b-note'],[/(^|\.)(blog\.fc2\.com|fc2blog\.(net|us))$/,'b-fc2'],[/(^|\.)(blog\.livedoor\.jp|livedoor\.blog|ldblog\.jp|blog\.jp)$/,'b-livedoor'],[/(^|\.)seesaa\.net$/,'b-seesaa'],[/(^|\.)blog\.goo\.ne\.jp$/,'b-goo'],[/(^|\.)jugem\.jp$/,'b-jugem'],[/(^|\.)cocolog-nifty\.com$/,'b-cocolog'],[/(^|\.)blogspot\.com$/,'b-blogger'],[/(^|\.)wordpress\.com$/,'b-wordpress'],[/(^|\.)exblog\.jp$/,'b-exblog'],[/(^|\.)tumblr\.com$/,'b-tumblr'],[/(^|\.)muragon\.com$/,'b-muragon']];
+function siteIco(url){let h='';try{h=new URL(url).hostname}catch(e){}const f=BLOGFAV.find(x=>x[0].test(h));return f?`<img class="sfav" src="img/fav/${f[1]}.png" alt="" width="14" height="14" loading="lazy">`:ic('globe')}
 function srLine(r){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
   const iv=['iv','of'].includes(secOf(r)), kq=x=>iv?x:`「${x}」`;   // インタビュー・対談と公式資料は著者もカギかっこも出さない
   let b='';
   if(t==='ndl') b=`<span class="ti">${link((r.title?kq(esc(r.title)):'')+`『${esc(r.book)}』`)}</span>${r.publisher?` <span class="src">${esc(r.publisher)}</span>`:''}${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}${r.pages?` <span class="y">p.${esc(r.pages)}</span>`:''} <span class="ndl" title="国立国会図書館デジタルコレクション">${ic('lib')}NDL</span>`;
-  else if(t==='web') b=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
+  else if(t==='web') b=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${siteIco(r.url)}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
   else b=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
   return `<li class="it">${r.author&&!iv?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${b}${r.quote?`<blockquote class="q">${esc(r.quote)}</blockquote>`:''}</li>`;
 }

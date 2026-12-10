@@ -266,6 +266,7 @@ blockquote.q+blockquote.q{margin-top:6px}
 .qbox textarea{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;resize:vertical}
 .qbox .addq{align-self:flex-start;font-size:12px;padding:3px 10px;border:1px dashed var(--line);border-radius:99px;background:none;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .srq{display:inline-flex;vertical-align:-2px;margin-left:3px;opacity:.6}.srq .i{width:12px;height:12px}
+.sfav{width:14px;height:14px;border-radius:3px;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -711,6 +712,9 @@ const qList=q=>Array.isArray(q)?q.filter(Boolean):(q?[q]:[]);
 const qHtml=r=>qList(r.quote).map(q=>`<blockquote class="q" title="押すと全文を表示">${esc(q)}</blockquote>`).join('');
 function qFields(e,ph){const Q=qList(e.v&&e.v.quote);return (Q.length?Q:['']).map(q=>`<textarea name="quote" rows="4" placeholder="${ph}">${esc(q)}</textarea>`).join('')+`<button type="button" class="addq" data-act="addQuote">${ic('plus')}引用文を追加</button>`}
 function qCollect(f){const Q=[...f.querySelectorAll('textarea[name=quote]')].map(x=>x.value.trim()).filter(Boolean);return Q.length>1?Q:(Q[0]||'')}
+// ブログサービスの記事は、サイト名の前の地球の印の代わりにそのサービスの公式アイコン（img/fav/b-*.png）
+const BLOGFAV=[[/(^|\.)(hatenablog\.(com|jp)|hateblo\.jp|hatenadiary\.(com|jp|org)|d\.hatena\.ne\.jp)$/,'b-hatena'],[/(^|\.)ameblo\.jp$/,'b-ameba'],[/(^|\.)note\.(com|mu)$/,'b-note'],[/(^|\.)(blog\.fc2\.com|fc2blog\.(net|us))$/,'b-fc2'],[/(^|\.)(blog\.livedoor\.jp|livedoor\.blog|ldblog\.jp|blog\.jp)$/,'b-livedoor'],[/(^|\.)seesaa\.net$/,'b-seesaa'],[/(^|\.)blog\.goo\.ne\.jp$/,'b-goo'],[/(^|\.)jugem\.jp$/,'b-jugem'],[/(^|\.)cocolog-nifty\.com$/,'b-cocolog'],[/(^|\.)blogspot\.com$/,'b-blogger'],[/(^|\.)wordpress\.com$/,'b-wordpress'],[/(^|\.)exblog\.jp$/,'b-exblog'],[/(^|\.)tumblr\.com$/,'b-tumblr'],[/(^|\.)muragon\.com$/,'b-muragon']];
+function siteIco(url){let h='';try{h=new URL(url).hostname}catch(e){}const f=BLOGFAV.find(x=>x[0].test(h));return f?`<img class="sfav" src="img/fav/${f[1]}.png" alt="" width="14" height="14" loading="lazy">`:ic('globe')}
 function srLine(r,i,n){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
   const iv=['iv','of'].includes(secOf(r)), kq=x=>iv?x:`「${x}」`;   // インタビュー・対談と公式資料は著者を出さないので、記事名のカギかっこも要らない
@@ -721,7 +725,7 @@ function srLine(r,i,n){
     parts.push(`『${esc(r.book)}』`);
     body=`<span class="ti">${link(parts.join(''))}</span>${r.publisher?` <span class="src">${esc(r.publisher)}</span>`:''}${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}${r.pages?` <span class="y">p.${esc(r.pages)}</span>`:''} <span class="ndl" title="国立国会図書館デジタルコレクション">${ic('lib')}NDL</span>`;
   }else if(t==='web'){
-    body=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
+    body=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${siteIco(r.url)}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
   }else{
     body=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
   }
@@ -743,7 +747,7 @@ function artSection(w,t){
     if(st==='sr'){h+=srLine(r,i,list.length);return}
     const ti=`「${esc(r.title)}」`;
     const src=r.type==='web'
-      ? `<span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>`
+      ? `<span class="src"><span class="ico">${siteIco(r.url)}</span>${esc(r.media)}</span>`
       : `<span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>`;
     const d=fmtDate(r);
     h+=`<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic(t==='iv'?'mic':'person')}</span>${esc(r.author)}</span>`:''}<span class="ti">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ti}</a>`:ti}</span>${r.inter?` <span class="au"><span class="ico">${ic('person')}</span>聞き手：${esc(r.inter)}</span>`:''} ${src}${d?` <span class="y">${ic('cal')}${esc(d)}</span>`:''}${qHtml(r)}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="${t}" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="${t}" data-dir="1" title="下へ"${i===list.length-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="${t}" title="${A.name}を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="${t}" title="${A.name}を削除">${ic('trash')}</button></span></li>`;
