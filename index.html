@@ -24,18 +24,20 @@ toSearch(); addEventListener('hashchange',toSearch);
 body{margin:0;font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header{background:var(--card);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;height:50px}
+header .wrap{display:flex;align-items:center;height:56px}
 h1{font-size:16px;margin:0}
-.wrap{max-width:760px;margin:0 auto;padding:0 14px}
-main{padding:36px 0 40px}
-p.lead{color:var(--sub);text-align:center;margin:0 0 20px}
-.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 12px 22px;text-decoration:none;color:var(--acc);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;transition:background .12s,border-color .12s}
+/* 配置：左端を1本の線（.wrap の内側16px）にそろえ、余白は8の倍数（8・16・24・40）でそろえる */
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+main.wrap{padding-top:40px;padding-bottom:40px}
+p.lead{color:var(--sub);margin:0 0 16px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.choice a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;text-decoration:none;color:var(--acc);display:flex;align-items:center;gap:16px;transition:background .12s,border-color .12s}
 .choice a:hover{background:var(--pale);border-color:var(--acc)}
-.choice svg{width:40px;height:40px}
-.choice b{font-size:18px}
+.choice svg{width:40px;height:40px;flex:none}
+.choice a>span{display:flex;flex-direction:column;gap:4px}
+.choice b{font-size:18px;line-height:1.4}
 .choice small{color:var(--sub);font-size:13px;line-height:1.5}
-@media (max-width:420px){.choice{grid-template-columns:1fr}.choice a{flex-direction:row;padding:18px 16px;text-align:left}.choice a>span{display:flex;flex-direction:column}}
+@media (max-width:560px){.choice{grid-template-columns:1fr;gap:16px}.choice a{padding:20px 16px}}
 </style>
 </head>
 <body>
