@@ -29,66 +29,28 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 
 /* ヒーロー：紺の帯 */
 .hero{position:relative;overflow:hidden;background:var(--night);color:#fff;isolation:isolate}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
-  radial-gradient(120% 80% at 50% 0%,hsl(232 42% 13%/.35),hsl(232 42% 11%/.92) 70%),
-  linear-gradient(180deg,hsl(232 42% 13%/.2),hsl(232 42% 9%/.95))}
-.hero .wrap{padding-top:64px;padding-bottom:52px;text-align:center}
-.eyebrow{font-family:"UD英数",sans-serif;font-size:11px;letter-spacing:.42em;color:var(--gold);margin:0 0 14px;padding-left:.42em}
-.hero h1{font-size:clamp(32px,9vw,52px);line-height:1.2;margin:0;letter-spacing:.08em;text-shadow:0 2px 18px hsl(232 60% 5%/.6)}
-.rule{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 14px;color:var(--gold)}
-.rule::before,.rule::after{content:"";width:56px;height:1px;background:linear-gradient(90deg,transparent,currentColor)}
-.rule::after{transform:scaleX(-1)}
-.rule span{width:6px;height:6px;transform:rotate(45deg);border:1px solid currentColor}
-.tag{margin:0;font-family:var(--head);font-weight:700;font-size:15px;color:hsl(230 30% 88%);letter-spacing:.06em}
-form.q{margin:30px auto 0;max-width:520px;display:flex;align-items:center;gap:8px;background:hsl(0 0% 100%/.96);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 12px 34px -12px hsl(232 60% 3%/.8)}
+.hero .wrap{padding-top:44px;padding-bottom:40px;text-align:center}
+.hero h1{font-size:clamp(28px,8vw,44px);line-height:1.25;margin:0}
+form.q{margin:24px auto 0;max-width:520px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:6px;padding:4px 4px 4px 12px}
 form.q svg{color:var(--sub);font-size:18px;flex:none}
 form.q input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;color:var(--ink);padding:8px 0}
-form.q button{flex:none;border:0;border-radius:999px;background:var(--night);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 18px;cursor:pointer}
+form.q button{flex:none;border:0;border-radius:4px;background:var(--night);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 18px;cursor:pointer}
 form.q button:hover{background:hsl(232 42% 22%)}
 
 /* 入口 */
-main.wrap{padding-top:40px;padding-bottom:30px}
-.sec-t{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:19px}
-.sec-t::after{content:"";flex:1;height:1px;background:var(--line)}
-.sec-t small{font-family:"UD英数",sans-serif;font-weight:400;font-size:10px;letter-spacing:.3em;color:var(--sub)}
-.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.doors a{--c:var(--movie);--p:var(--movie-pale);position:relative;display:flex;flex-direction:column;gap:6px;padding:22px 20px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);overflow:hidden;
-  box-shadow:0 1px 2px hsl(222 30% 20%/.05),0 10px 26px -16px hsl(222 30% 20%/.3);transition:transform .15s,box-shadow .15s}
-.doors a::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
-.doors a:hover{transform:translateY(-2px);box-shadow:0 1px 2px hsl(222 30% 20%/.05),0 16px 30px -14px hsl(222 30% 20%/.38)}
-.doors a.tv{--c:var(--tv);--p:var(--tv-pale)}
-.doors a.sr{--c:var(--srch);--p:var(--srch-pale)}
-.doors .ic{width:46px;height:46px;border-radius:12px;background:var(--p);color:var(--c);display:grid;place-items:center;margin-bottom:6px}
-.doors .ic svg{width:24px;height:24px}
-.doors h2{margin:0;font-size:20px;color:var(--c)}
-.doors p{margin:0;color:var(--sub);font-size:13px;line-height:1.6}
-.doors .go{margin-top:auto;padding-top:10px;font-size:13px;font-weight:700;color:var(--c);display:flex;align-items:center;gap:4px}
-.doors .go svg{width:14px;height:14px}
-footer{border-top:1px solid var(--line);margin-top:20px;padding:22px 0 34px;text-align:center;color:var(--sub);font-size:12px}
-footer b{display:block;font-family:var(--head);font-size:15px;color:var(--ink);letter-spacing:.08em;margin-bottom:4px}
-@media (max-width:640px){
-  .hero .wrap{padding-top:48px;padding-bottom:40px}
-  .doors{grid-template-columns:1fr;gap:12px}
-  .doors a{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:14px;row-gap:2px;align-items:center;padding:18px 16px 16px}
-  .doors .ic{grid-row:1/3;margin:0}
-  .doors .go{grid-row:1/3;grid-column:3;padding:0}
-  .doors .go span{display:none}
-}
+main.wrap{padding-top:28px;padding-bottom:40px}
+.doors{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.doors a{display:block;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-family:var(--head);font-weight:700;font-size:18px}
+.doors a:hover{color:var(--movie)}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
-<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h4M3 16.5h4M17 7.5h4M17 12h4M17 16.5h4"/></symbol>
-<symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">ANIME REVIEW INDEX</p>
     <h1>アニメレビュー索引</h1>
-    <div class="rule" aria-hidden="true"><span></span></div>
-    <p class="tag">作品評・レビュー・インタビューを、作品ごとに</p>
     <form class="q" action="./search.html" method="get" role="search">
       <svg class="i"><use href="#i-search"/></svg>
       <input name="q" type="search" placeholder="作品名・監督・スタジオ" autocomplete="off" enterkeyhint="search" aria-label="検索">
@@ -97,13 +59,11 @@ footer b{display:block;font-family:var(--head);font-size:15px;color:var(--ink);l
   </div>
 </header>
 <main class="wrap">
-  <h2 class="sec-t">探し方 <small>BROWSE</small></h2>
   <nav class="doors">
-    <a class="sr" href="./search.html"><span class="ic"><svg class="i"><use href="#i-search"/></svg></span><h2>検索で探す</h2><p>作品名・監督・スタジオから</p><span class="go"><span>検索へ</span><svg class="i"><use href="#i-arrow"/></svg></span></a>
-    <a href="./edit.html#movie"><span class="ic"><svg class="i"><use href="#i-film"/></svg></span><h2>アニメ映画</h2><p>公開年ごとの年表から</p><span class="go"><span>年表へ</span><svg class="i"><use href="#i-arrow"/></svg></span></a>
-    <a class="tv" href="./edit.html#tv"><span class="ic"><svg class="i"><use href="#i-tv"/></svg></span><h2>テレビアニメ</h2><p>放送年・クールごとの年表から</p><span class="go"><span>年表へ</span><svg class="i"><use href="#i-arrow"/></svg></span></a>
+    <a class="sr" href="./search.html">検索で探す</a>
+    <a href="./edit.html#movie">アニメ映画</a>
+    <a class="tv" href="./edit.html#tv">テレビアニメ</a>
   </nav>
 </main>
-<footer><div class="wrap"><b>アニメレビュー索引</b></div></footer>
 </body>
 </html>
