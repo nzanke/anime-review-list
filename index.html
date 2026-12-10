@@ -18,22 +18,21 @@ toSearch(); addEventListener('hashchange',toSearch);
 @font-face{font-family:"UDかっこ";src:url(lib/fonts/biz-udgothic-kakko-400.ttf) format("truetype");font-weight:400;font-display:swap;unicode-range:U+300C-300F}   /* カギかっこだけ等幅の全角（題名に密着しないように） */
 @font-face{font-family:"UDかっこ";src:url(lib/fonts/biz-udgothic-kakko-700.ttf) format("truetype");font-weight:700;font-display:swap;unicode-range:U+300C-300F}
 :root{--head:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;--ui:"UD英数","UDかっこ","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif}
-/* 国立国会図書館デジタルコレクションのトップを手本にした灰色の画面 */
+/* 国立国会図書館デジタルコレクションのトップの作りを、紺と白で */
 *{box-sizing:border-box}
-html,body{background:#4f4f4f}
-body{margin:0;font-family:var(--ui);color:#e6e6e6;font-size:15px;line-height:1.6}
-header{background:#383838;padding:56px 20px 50px;text-align:center}
-h1{margin:0;font-family:var(--head);font-weight:300;font-size:clamp(26px,6.4vw,34px);letter-spacing:.04em;color:#e6e6e6}
+html,body{background:#fff}
+body{margin:0;font-family:var(--ui);color:#1c2340;font-size:15px;line-height:1.6}
+header{background:#1c2b5a;padding:56px 20px 50px;text-align:center}
+h1{margin:0;font-family:var(--head);font-weight:300;font-size:clamp(26px,6.4vw,34px);letter-spacing:.04em;color:#fff}
 main{max-width:932px;margin:0 auto;padding:40px 20px 60px}
-form.q{display:flex;height:48px}
-form.q input{flex:1;min-width:0;border:0;border-radius:0;outline:0;background:#5e5e5e;color:#fff;font:inherit;font-size:16px;padding:0 16px}
-form.q input::placeholder{color:#c2c2c2}
-form.q input:focus{background:#666}
-form.q button{flex:none;width:88px;border:0;border-radius:0;background:#fff;color:#4f4f4f;font:inherit;font-size:15px;cursor:pointer}
-form.q button:hover{background:#e8e8e8}
+form.q{display:flex;height:48px;border:1px solid #1c2b5a}
+form.q input{flex:1;min-width:0;border:0;border-radius:0;outline:0;background:#fff;color:#1c2340;font:inherit;font-size:16px;padding:0 16px}
+form.q input::placeholder{color:#8a90a6}
+form.q button{flex:none;width:88px;border:0;border-radius:0;background:#1c2b5a;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+form.q button:hover{background:#2a3d78}
 .more{margin-top:28px;text-align:center}
-.more a{display:inline-block;padding:7px 22px;border:1px solid #9a9a9a;border-radius:999px;color:#e6e6e6;text-decoration:none;font-size:15px}
-.more a:hover{background:#fff;color:#4f4f4f;border-color:#fff}
+.more a{display:inline-block;padding:7px 22px;border:1px solid #1c2b5a;border-radius:999px;color:#1c2b5a;text-decoration:none;font-size:15px}
+.more a:hover{background:#1c2b5a;color:#fff}
 </style>
 </head>
 <body>
