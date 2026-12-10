@@ -33,6 +33,11 @@ form.q button:hover{background:#2a3d78}
 .more{margin-top:28px;text-align:center}
 .more a{display:inline-block;padding:7px 22px;border:1px solid #1c2b5a;border-radius:999px;color:#1c2b5a;text-decoration:none;font-size:15px}
 .more a:hover{background:#1c2b5a;color:#fff}
+.about{margin-top:22px;text-align:center}
+.about button{position:relative;display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px;font:inherit;font-size:14px;color:#1c2b5a;cursor:help}
+.about svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.about .tip{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:min(340px,86vw);padding:12px 14px;background:#1c2b5a;color:#fff;text-align:left;font-size:14px;line-height:1.7;visibility:hidden;opacity:0;transition:opacity .12s;z-index:2}
+.about button:hover .tip,.about button:focus .tip{visibility:visible;opacity:1}
 </style>
 </head>
 <body>
@@ -43,6 +48,7 @@ form.q button:hover{background:#2a3d78}
     <button type="submit">検索</button>
   </form>
   <div class="more"><a href="./edit.html">年表で見る</a></div>
+  <div class="about"><button type="button" aria-describedby="about-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>サイトについて<span class="tip" id="about-tip" role="tooltip">アニメ映画・テレビアニメの作品ごとに、レビュー記事・作品評・インタビューなどの記事と、受賞歴・配信先をまとめた索引です。作品名・監督・スタジオで検索するか、年表から作品を選んでください。</span></button></div>
 </main>
 </body>
 </html>
