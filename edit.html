@@ -211,9 +211,9 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 .sec{--h:222;--s:14%;--c:hsl(var(--h) calc(var(--s) + 30%) 36%);--p:hsl(var(--h) calc(var(--s) + 40%) 96%);--b:hsl(var(--h) calc(var(--s) + 25%) 84%)}
 .s-rv{--h:350;--s:20%}.s-iv{--h:18;--s:22%}.s-md{--h:200;--s:22%}.s-of{--h:152;--s:16%}
 .s-bl{--h:268;--s:16%}.s-sr{--h:200;--s:22%}.s-vd{--h:318;--s:16%}.s-aw{--h:42;--s:26%}.s-db{--h:222;--s:4%}.s-vod{--h:170;--s:24%}
-.vrow{display:flex;gap:8px;align-items:flex-start;padding:5px 0}.vt{flex:none;width:4.2em;font-size:12px;color:var(--sub);padding-top:3px}.vchips{display:flex;flex-wrap:wrap;gap:5px}
-.vchip{font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid hsl(var(--h) var(--s) 70%);background:hsl(var(--h) var(--s) 96%);color:inherit;text-decoration:none}.vchip.on{background:hsl(var(--h) 40% 88%);font-weight:700}
-.vnote{font-size:11.5px;color:var(--sub);margin-top:4px}.vnote a{color:inherit}
+.s-vod h3{display:flex;align-items:center;gap:5px}.vnone{font-size:11.5px;color:var(--sub);font-weight:400;margin-left:6px}
+.vrow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:4px 0 2px}.vic{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:8px;background:#fff;border:1px solid hsl(var(--h) var(--s) 82%)}.vic img{width:22px;height:22px;border-radius:4px}
+.vic.sub{opacity:.38;filter:grayscale(.6)}.vic.sub:hover{opacity:1;filter:none}.vic.jw{margin-left:auto;border-style:dashed}.vtx{font-size:9px;line-height:1.05;text-align:center;overflow:hidden}
 .sec>h3,.sec>details>summary>h3{color:var(--c)}
 .sec h3 .cnt{margin-left:6px;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:99px;background:var(--p);color:var(--c);border:1px solid var(--b)}
 .sec .add{border-color:var(--b)!important;color:var(--c)!important}
@@ -768,22 +768,30 @@ function dbItems(k,title,wiki,mal,fm,x,y){
   L.forEach((d,n)=>{d.g=G[d.i]??0;d.n=n}); L.sort((a,b)=>a.g-b.g||a.n-b.n);
   return L;
 }
-// 配信の欄：JustWatch（日本）で見つかった配信先を、見放題・無料・レンタル・購入に分けて並べる。dアニメストアは JustWatch にないので検索リンク
-const VT=[['FLATRATE','見放題'],['FREE','無料'],['ADS','無料'],['RENT','レンタル'],['BUY','購入']];
-const VNAME={'Amazon Prime Video':'Prime Video','Amazon Video':'Prime Video','dAnime Amazon Channel':'dアニメストア for Prime Video','Anime Times Amazon Channel':'アニメタイムズ（Prime Video）','FOD Channel Amazon Channel':'FODチャンネル（Prime Video）','Disney Plus':'ディズニープラス','Apple TV Store':'Apple TV','Apple TV':'Apple TV','Google Play Movies':'Google Play','Rakuten TV':'楽天TV','Lemino':'Lemino','DMM TV':'DMM TV','ABEMA':'ABEMA','Bandai Channel':'バンダイチャンネル','Hulu':'Hulu','Netflix':'Netflix','U-NEXT':'U-NEXT','FOD':'FOD','TELASA':'TELASA'};
+// 配信の欄：JustWatch（日本）で見つかった配信先を、公式アイコン1列で並べる（見放題・無料は濃く、レンタル・購入は薄く）
+// dアニメストアは JustWatch にないので、「dアニメストア for Prime Video」があれば配信ありとして検索リンクを濃く出す
+const VSV=[[/^dAnime/,'v-danime','dアニメストア'],[/^Anime Times/,'v-prime','アニメタイムズ（Prime Video チャンネル）'],[/^FOD Channel/,'v-prime','FOD（Prime Video チャンネル）'],[/Amazon/,'v-prime','Prime Video'],[/^Netflix/,'v-netflix','Netflix'],[/^U-NEXT/,'v-unext','U-NEXT'],[/^Hulu/,'v-hulu','Hulu'],[/^FOD/,'v-fod','FOD'],[/^Disney/,'v-disney','ディズニープラス'],[/^Apple/,'v-apple','Apple TV'],[/^Google/,'v-google','Google Play'],[/^Rakuten/,'v-rakuten','楽天TV'],[/^Lemino/,'v-lemino','Lemino'],[/^DMM/,'v-dmm','DMM TV'],[/^ABEMA/i,'v-abema','ABEMA'],[/^Bandai/,'v-bandai','バンダイチャンネル'],[/^TELASA/i,'v-telasa','TELASA'],[/^Crunchyroll/,'v-crunchyroll','Crunchyroll']];
+const VTN={FLATRATE:'見放題',FREE:'無料',ADS:'無料',RENT:'レンタル',BUY:'購入'};
 function vodSection(w,y,k){
-  const v=(VOD[k+'/'+y]||{})[w.id], q=encodeURIComponent(w.orig||w.title);
-  const groups={};
+  const v=(VOD[k+'/'+y]||{})[w.id], q=encodeURIComponent(w.orig||w.title), M=new Map();
   for(const [n,sn,t,u] of (v&&v.o)||[]){
-    const T=VT.find(x=>x[0]===t); if(!T) continue;
-    const nm=VNAME[n.replace(/\s*(Standard |Basic )?with Ads$/,'')]||n.replace(/\s*(Standard |Basic )?with Ads$/,'');
-    const g=groups[T[1]]=groups[T[1]]||new Map(); if(!g.has(nm)) g.set(nm,u);
+    if(!VTN[t]) continue;
+    const S=VSV.find(x=>x[0].test(n)), key=S?S[1]:'n:'+n, nm=S?S[2]:n;
+    const e=M.get(key)||{key,u,names:new Set(),types:new Set(),main:false};
+    e.names.add(nm); e.types.add(VTN[t]);
+    if(t==='FLATRATE'||t==='FREE'||t==='ADS'){ if(!e.main) e.u=u; e.main=true }
+    M.set(key,e);
   }
-  const hasD=((v&&v.o)||[]).some(o=>o[1]==='dan');
-  const rows=['見放題','無料','レンタル','購入'].filter(t=>groups[t]).map(t=>`<li class="vrow"><span class="vt">${t}</span><span class="vchips">${[...groups[t]].map(([nm,u])=>`<a class="vchip" href="${esc(u)}" target="_blank" rel="noopener">${esc(nm)}</a>`).join('')}</span></li>`).join('');
+  if(!M.has('v-danime')) M.set('v-danime',{key:'v-danime',u:'',names:new Set(['dアニメストア']),types:new Set(),main:false,search:true});
+  const D=M.get('v-danime'); D.u=`https://animestore.docomo.ne.jp/animestore/sch_pc?searchKey=${q}`;
+  const L=[...M.values()].sort((a,b)=>(b.main-a.main)||(a.search?1:0)-(b.search?1:0));
+  const ico=e=>{const tip=[...e.names].join('・')+(e.search?'（作品名で検索）':'：'+[...e.types].join('・'));
+    const img=e.key.startsWith('v-')?`<img src="img/fav/${e.key}.png" alt="${esc(tip)}" width="22" height="22" loading="lazy">`:`<span class="vtx">${esc([...e.names][0])}</span>`;
+    return `<a class="vic${e.main?'':' sub'}" href="${esc(e.u)}" target="_blank" rel="noopener" title="${esc(tip)}">${img}</a>`};
   const jw=v?`https://www.justwatch.com${encodeURI(v.p)}`:`https://www.justwatch.com/jp/%E6%A4%9C%E7%B4%A2?q=${q}`;
   const loaded=VOD[k+'/'+y]&&Object.keys(VOD[k+'/'+y]).length;
-  return `<section class="sec s-vod"><h3>${ic('tv')}配信</h3><ul>${rows||`<li class="empty">${loaded?'JustWatch では配信先が見つかりませんでした':'まだ調べていません'}</li>`}<li class="vrow"><span class="vt">dアニメ</span><span class="vchips"><a class="vchip${hasD?' on':''}" href="https://animestore.docomo.ne.jp/animestore/sch_pc?searchKey=${q}" target="_blank" rel="noopener">dアニメストア${hasD?'：配信あり':'（検索）'}</a></span></li></ul><div class="vnote"><a href="${esc(jw)}" target="_blank" rel="noopener">JustWatch で${v?'詳しく見る':'探す'}</a>　毎週更新${v&&v.m==='title'?'・題名と年で照合':''}</div></section>`;
+  const none=!v||!(v.o||[]).length;
+  return `<section class="sec s-vod"><h3>${ic('tv')}配信${none?`<span class="vnone">${loaded?'JustWatch に配信先なし':'未調査'}</span>`:''}</h3><div class="vrow">${L.map(ico).join('')}<a class="vic jw" href="${esc(jw)}" target="_blank" rel="noopener" title="JustWatch で${v?'詳しく見る':'探す'}（毎週更新）"><img src="img/fav/v-justwatch.png" alt="JustWatch" width="22" height="22" loading="lazy"></a></div></section>`;
 }
 function workBody(w,y){
   w._y=y;
