@@ -104,6 +104,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .len{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:4px;font-size:11px;font-weight:700;border:1px solid var(--acc);color:var(--acc);line-height:1}
 .len.l長{background:var(--acc);color:#fff}
 .len.l中{background:var(--acc-pale)}
+.flt .len{width:1.4em;height:1.4em;margin-right:3px}
 .len.none{border-color:transparent}
 .meta .rc{color:var(--acc);font-weight:700}
 .work>summary .dt{color:var(--sub);font-size:13px;min-width:2.7em;flex:none}
@@ -404,7 +405,7 @@ const mergedList=(w,k,y,t)=>w[t].slice().concat(autoItems(k,y,w.id,t));
 function materialize(k,y,id,t){const s=slot(k,y,id);const a=autoItems(k,y,id,t);if(a.length) s[t]=s[t].concat(a.map(({auto,...r})=>r));return s}
 function addXl(k,y,id,url,kk){const u=ud(k,y);u.xl=u.xl||{};(u.xl[id]=u.xl[id]||[]).push([url,kk])}
 function dropXl(k,y,id,url){const u=ud(k,y);if(u.xl&&u.xl[id]){u.xl[id]=u.xl[id].filter(x=>x[0]!==url);if(!u.xl[id].length) delete u.xl[id]}}   // 総集編の作品 {作品ID:[題名,年]}（data/soshu.json）
-let showSoshu=LS.get('arl-soshu',true);
+let showSoshu=LS.get('arl-soshu',true), showMid=LS.get('arl-mid',true), showShort=LS.get('arl-short',true);   // 年表で中編（30〜59分）・短編（30分未満）の映画を出すか
 const openSet=new Set(LS.get('arl-open',[]));
 for(const k of ['movie','tv']){const ds=[...openSet].filter(x=>x.startsWith(k+'-d'));ds.slice(0,-1).forEach(x=>openSet.delete(x))}
 
@@ -452,7 +453,7 @@ function works(k,y){
   };
   for(const [id,t,md,st,dr,mn,wk] of CAT[key]) if(!hide.has(id)) list.push(mk(id,t,md,st,dr,false,null,mn,wk));
   for(const a of u.add) list.push(mk(a.id,a.title,a.md||'','','',true,a.cour));
-  return showSoshu?list:list.filter(w=>!w.soshu);
+  return list.filter(w=>(showSoshu||!w.soshu)&&(SINGLE||k!=='movie'||!w.min||(lenCls(w.min)==='中編'?showMid:lenCls(w.min)==='短編'?showShort:true)));   // 上映時間がわからない作品は出す
 }
 function hiddenWorks(k,y){
   const key=k+'/'+y, u=UD[key]; if(!u) return [];
@@ -534,7 +535,8 @@ function setKind(k){
 }
 function soshuIn(k,y){let n=0;for(const id in SOSHU) if(SOSHU[id][1]==y&&(k==='movie'?id[0]==='f':id[0]!=='f')) n++;return n}
 const LY=(k,y)=>LCNT.y[k+'/'+y]||[0,0];
-function yearCount(k,y){const u=UIDX[k][y]||{};return (CIDX[k][y]||0)+(u.a||0)-(u.h||0)-(showSoshu?0:soshuIn(k,y))}
+function yearCount(k,y){if(k==='movie'&&!(showMid&&showShort)&&CAT[k+'/'+y]&&UD[k+'/'+y]) return works(k,y).length;   // 中編・短編を隠したときは、読み込み済みの年だけ実際の数
+  const u=UIDX[k][y]||{};return (CIDX[k][y]||0)+(u.a||0)-(u.h||0)-(showSoshu?0:soshuIn(k,y))}
 function decades(k){
   const ys=new Set([...Object.keys(CIDX[k]),...Object.keys(UIDX[k]).filter(y=>UIDX[k][y].a)]);
   const m={};
@@ -579,7 +581,7 @@ function render(){
   if(SINGLE&&CIDX){$('#list').innerHTML=singleHtml();afterRender();const h=$('#list h2');if(h) document.title=h.textContent+'｜編集｜アニメレビュー索引';return}
   if(!CIDX||!kind) return;
   const k=kind, decs=decades(k);
-  let h=`<div class="tools"><button class="flt" data-act="onlyRv" aria-pressed="${onlyRv}">${ic('doc')}記事のある作品だけ</button><button class="flt" data-act="showSoshu" aria-pressed="${showSoshu}" title="総集編・再編集版の表示を切り替える">${ic('layers')}総集編を表示</button>`;
+  let h=`<div class="tools"><button class="flt" data-act="onlyRv" aria-pressed="${onlyRv}">${ic('doc')}記事のある作品だけ</button><button class="flt" data-act="showSoshu" aria-pressed="${showSoshu}" title="総集編・再編集版の表示を切り替える">${ic('layers')}総集編を表示</button>`+(k==='movie'?`<button class="flt" data-act="showMid" aria-pressed="${showMid}" title="中編（30〜59分）の表示を切り替える"><span class="len l中">中</span>中編を表示</button><button class="flt" data-act="showShort" aria-pressed="${showShort}" title="短編（30分未満）の表示を切り替える"><span class="len l短">短</span>短編を表示</button>`:'');
   if(editMode&&!(editing&&editing.t==='work'&&editing.isNew&&editing.top)) h+=`<button class="add" data-act="addWork" data-top="1">${ic('plus')}台帳にない作品を追加</button>`;
   h+='</div>';
   if(editMode&&editing&&editing.t==='work'&&editing.isNew&&editing.top) h+=workForm(editing);
@@ -942,6 +944,8 @@ document.addEventListener('click',async ev=>{
       setStatus(); render(); break;
     case 'onlyRv': onlyRv=!onlyRv; LS.set('arl-onlyrv',onlyRv); render(); break;
     case 'showSoshu': showSoshu=!showSoshu; LS.set('arl-soshu',showSoshu); render(); break;
+    case 'showMid': showMid=!showMid; LS.set('arl-mid',showMid); render(); break;
+    case 'showShort': showShort=!showShort; LS.set('arl-short',showShort); render(); break;
     case 'soshu': {
       if(SOSHU[c.id]) delete SOSHU[c.id]; else SOSHU[c.id]=[c.w.orig,String(c.y)];
       pending['data/soshu.json']=JSON.stringify(SOSHU,null,1); LS.set('arl-pending',pending); scheduleSync(); render();
