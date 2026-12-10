@@ -221,7 +221,7 @@ dialog .btns button.p{background:var(--acc);color:#fff}
 .s-rv{--h:350;--s:20%}.s-iv{--h:18;--s:22%}.s-md{--h:200;--s:22%}.s-of{--h:152;--s:16%}
 .s-bl{--h:268;--s:16%}.s-sr{--h:200;--s:22%}.s-vd{--h:318;--s:16%}.s-aw{--h:42;--s:26%}.s-db{--h:222;--s:4%}.s-vod{--h:170;--s:24%}
 .s-vod h3{display:flex;align-items:center;gap:5px}
-.vline{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:2px 0 6px;overflow-x:auto}.vline .vic{width:26px;height:26px;flex:none;border-color:var(--line)}.vline .vic img{width:18px;height:18px}.vline .vnone{font-size:12px;color:var(--sub)}.vline .vic.jw{margin-left:auto}.vline .ext.page{flex:none;margin:0 4px 0 0;padding:3px 10px;font-size:13px}.vnone{font-size:11.5px;color:var(--sub);font-weight:400;margin-left:6px}
+.vline{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:2px 0 6px;overflow-x:auto}.vline .vic{width:26px;height:26px;flex:none;border-color:var(--line)}.vline .vic img{width:18px;height:18px}.vline .vnone{font-size:12px;color:var(--sub)}.vline .vic.jw{margin-left:auto}.work>summary a.ttl{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.work>summary a.ttl:hover{text-decoration-color:currentColor}.vnone{font-size:11.5px;color:var(--sub);font-weight:400;margin-left:6px}
 .vrow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:4px 0 2px}.vic{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:8px;background:#fff;border:1px solid hsl(var(--h) var(--s) 82%)}.vic img{width:22px;height:22px;border-radius:4px}
 .vic.sub{opacity:.38;filter:grayscale(.6)}.vic.sub:hover{opacity:1;filter:none}.vic.jw{margin-left:auto;border-style:dashed}.vtx{font-size:9px;line-height:1.05;text-align:center;overflow:hidden}
 .sec>h3,.sec>details>summary>h3{color:var(--c)}
@@ -666,7 +666,7 @@ function worksHtml(k,y,ws){
   for(const w of ws){
     if(editing&&editing.t==='work'&&!editing.isNew&&editing.id===w.id){h+='<li>'+workForm(editing)+'</li>';continue}
     const wid='w-'+w.id;
-    h+=`<li><details class="work" data-id="${wid}" data-w="${w.id}" data-y="${y}"${op(wid)}><summary>${k==='movie'?(w.min?`<span class="len l${lenCls(w.min)[0]}" title="${lenCls(w.min)}（${w.min}分）">${lenCls(w.min)[0]}</span>`:'<span class="len none" title="上映時間不明"></span>'):''}${w.md?`<span class="dt">${fmtMd(w.md)}</span>`:'<span class="dt"></span>'}<span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${w.added?'<span class="tag">追加</span>':''}${w.soshu?'<span class="tag so">総集編</span>':''}</span>${subLine(w)}</span><span class="meta">${w.rvN?`<span class="rc" title="レビュー数">${ic('doc')}${w.rvN}</span>`:''}${w.srN?`<span class="rc" title="資料数">${ic('lib')}${w.srN}</span>`:''}${w.aw.length?`<span class="aw" title="受賞数">${ic('trophy')}${w.aw.length}</span>`:''}</span><span class="ops"><button class="ib so${w.soshu?' on':''}" data-act="soshu" title="${w.soshu?'総集編の印を外す':'総集編の印を付ける'}">${ic('layers')}</button><button class="ib" data-act="editWork" title="作品を編集">${ic('pen')}</button><button class="ib del" data-act="delWork" title="一覧から外す">${ic('trash')}</button></span></summary>`;
+    h+=`<li><details class="work" data-id="${wid}" data-w="${w.id}" data-y="${y}"${op(wid)}><summary>${k==='movie'?(w.min?`<span class="len l${lenCls(w.min)[0]}" title="${lenCls(w.min)}（${w.min}分）">${lenCls(w.min)[0]}</span>`:'<span class="len none" title="上映時間不明"></span>'):''}${w.md?`<span class="dt">${fmtMd(w.md)}</span>`:'<span class="dt"></span>'}<span class="t"><span class="tt" title="${esc(w.title)}"><a class="ttl" href="./edit.html#w/${k}/${y}/${encodeURIComponent(w.id)}" title="個別ページへ">${esc(w.title)}</a>${w.added?'<span class="tag">追加</span>':''}${w.soshu?'<span class="tag so">総集編</span>':''}</span>${subLine(w)}</span><span class="meta">${w.rvN?`<span class="rc" title="レビュー数">${ic('doc')}${w.rvN}</span>`:''}${w.srN?`<span class="rc" title="資料数">${ic('lib')}${w.srN}</span>`:''}${w.aw.length?`<span class="aw" title="受賞数">${ic('trophy')}${w.aw.length}</span>`:''}</span><span class="ops"><button class="ib so${w.soshu?' on':''}" data-act="soshu" title="${w.soshu?'総集編の印を外す':'総集編の印を付ける'}">${ic('layers')}</button><button class="ib" data-act="editWork" title="作品を編集">${ic('pen')}</button><button class="ib del" data-act="delWork" title="一覧から外す">${ic('trash')}</button></span></summary>`;
     if(openSet.has(wid)) h+=workBody(w,y);
     h+='</details></li>';
   }
@@ -840,8 +840,8 @@ function workBody(w,y){
   const extH=`<div class="exts"><a class="ext page" href="./edit.html#w/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a></div>`;
   if(w.dir) info.push(`<span title="監督">${ic('mega')}${esc(w.dir)}</span>`);
   if(w.title!==w.orig) info.push(`<span title="台帳の題名">台帳：${esc(w.orig)}</span>`);
-  h+=SINGLE?`<div class="info">${info.join('')}</div>`:vodSection(w,y,kind,true,`<a class="ext page" href="./edit.html#w/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a>`)+(w.title!==w.orig?`<div class="info"><span title="台帳の題名">台帳：${esc(w.orig)}</span></div>`:'');   // 年表：日付・分数・制作・監督は見出しにあるので、代わりに配信を1行
-  if(SINGLE) h+=extH;   // 年表では個別ページのボタンを配信の行の先頭に
+  h+=SINGLE?`<div class="info">${info.join('')}</div>`:vodSection(w,y,kind,true)+(w.title!==w.orig?`<div class="info"><span title="台帳の題名">台帳：${esc(w.orig)}</span></div>`:'');   // 年表：日付・分数・制作・監督は見出しにあるので、代わりに配信を1行
+  if(SINGLE) h+=extH;   // 年表では作品名が個別ページへのリンク
   // 作品の独立した個別ページ（検索ページ）へ
   if(aw.length||editMode){
     h+=`<section class="sec s-aw"><h3>${ic('trophy')}受賞歴${aw.length?`<span class="cnt">${aw.length}</span>`:''}</h3><ul>`;
