@@ -6,13 +6,14 @@
 <title>年表｜アニメレビュー索引</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"UD英数";src:url(lib/fonts/biz-udgothic-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}
 @font-face{font-family:"UD英数";src:url(lib/fonts/biz-udgothic-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}
 @font-face{font-family:"UDかっこ";src:url(lib/fonts/biz-udgothic-kakko-400.ttf) format("truetype");font-weight:400;font-display:swap;unicode-range:U+300C-300F}   /* カギかっこだけ等幅の全角（題名に密着しないように） */
 @font-face{font-family:"UDかっこ";src:url(lib/fonts/biz-udgothic-kakko-700.ttf) format("truetype");font-weight:700;font-display:swap;unicode-range:U+300C-300F}
 :root{
+  --head:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;   /* 見出しだけ明朝の太字 */
   --ui:"UD英数","UDかっこ","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;
   /* 色：無彩色寄りの青灰を土台に、映画＝藍(230)・テレビ＝青緑(170)を同じトーン(彩度45%・明度34%)でそろえ、受賞だけ黄土(42)を差し色に */
   --ink:hsl(222 24% 18%);
@@ -30,6 +31,9 @@ body.k-tv{--acc:var(--tv);--acc-pale:var(--tv-pale)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+h1,h2,h3{font-family:var(--head);font-weight:800;letter-spacing:.02em}
+h3{font-weight:700}
+h1 .cnt,h2 .cnt,h3 .cnt{font-family:var(--ui);letter-spacing:0}
 button,input,select{font-family:inherit;font-size:14px;color:inherit}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 a:hover{text-decoration-color:var(--acc)}
