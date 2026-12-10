@@ -32,10 +32,10 @@ button,input{font-family:inherit;font-size:15px;color:inherit}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 a:hover{text-decoration-color:var(--acc)}
 svg.i{width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}   /* 配置：左端を1本の線（内側16px）にそろえ、余白は8の倍数でそろえる */
 @media (min-width:641px){.wrap{max-width:980px}}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header .wrap{display:flex;align-items:center;gap:8px;height:50px}
+header .wrap{display:flex;align-items:center;gap:8px;height:56px}
 header h1{font-size:16px;margin:0;flex:1;white-space:nowrap}
 header h1 a{text-decoration:none}
 .ib{border:0;background:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--sub);line-height:1;display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:13px}
@@ -45,22 +45,22 @@ header h1 a{text-decoration:none}
 .ptabs a[aria-current=page]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px hsl(222 20% 40%/.18)}
 .ptabs a:hover:not([aria-current]){color:var(--ink)}
 /* 検索 */
-#search{padding:16px 0 8px}
-.box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:46px}
+#search{padding:24px 0 8px}
+.box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 16px;height:48px}
 .box:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-pale)}
 .box svg{color:var(--sub);width:18px;height:18px}
 .box input{flex:1;border:0;outline:0;background:none;font-size:16px;min-width:0}
 /* 絞り込み：年表と同じ1つのボタンにまとめ、押すと選択肢が開く */
-.tools{margin:10px 0 0}
+.tools{margin:8px 0 0}
 .fwrap{position:relative;display:inline-block}
-.flt{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub)}
+.flt{border:1px solid var(--line);background:var(--card);border-radius:6px;height:32px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--sub);white-space:nowrap;flex:none}
 .flt[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--acc-pale)}
 .flt .fn{min-width:1.4em;height:1.4em;border-radius:999px;background:var(--acc);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
-.fpanel{position:absolute;z-index:20;top:calc(100% + 4px);left:0;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:14em}
+.fpanel{position:absolute;z-index:20;top:calc(100% + 4px);left:0;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:8px;display:flex;flex-direction:column;gap:0;min-width:14em}
 .fpanel[hidden]{display:none}
-.fg{font-size:12px;color:var(--sub);padding:6px 8px 2px}
-.fg:not(:first-child){border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
-.fopt{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13.5px;color:var(--ink);user-select:none}
+.fg{font-size:12px;color:var(--sub);padding:8px 8px 4px}
+.fg:not(:first-child){border-top:1px solid var(--line);margin-top:8px;padding-top:16px}
+.fopt{display:flex;align-items:center;gap:8px;padding:8px;white-space:nowrap;border-radius:6px;cursor:pointer;font-size:13.5px;color:var(--ink);user-select:none}
 .fopt:hover{background:var(--acc-pale)}
 .fopt input{position:absolute;opacity:0;pointer-events:none}
 .fck{width:16px;height:16px;border:1.5px solid var(--line);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:transparent}
@@ -69,20 +69,20 @@ header h1 a{text-decoration:none}
 .fopt:has(input:focus-visible){outline:2px solid var(--acc)}
 .fopt>.i{color:var(--sub)}
 .fopt .len{width:1.4em;height:1.4em;margin-right:3px}
-#info{font-size:13px;color:var(--sub);margin:12px 2px 4px;min-height:1.6em}
+#info{font-size:13px;color:var(--sub);margin:16px 0 8px;min-height:1.6em}
 /* 結果 */
-#results{list-style:none;margin:0 0 30px;padding:0}
-.row{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:5px 0;padding:8px 10px;text-decoration:none}
+#results{list-style:none;margin:0 0 40px;padding:0;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0;padding:8px 16px;text-decoration:none}
 .row:hover{border-color:var(--acc)}
 .th{flex:none;width:30px;height:45px;border-radius:4px;overflow:hidden;background:var(--acc-pale);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;opacity:.9}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .th svg{width:14px;height:14px;opacity:.6}
-.row{padding-top:5px!important;padding-bottom:5px!important}
 .len{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:4px;font-size:11px;font-weight:700;border:1px solid var(--movie);color:var(--movie);line-height:1}
 .len.l長{background:var(--movie);color:#fff}.len.l中{background:var(--movie-pale)}.len.none{border-color:transparent}
+.len.none{font-size:11px;padding:0}   /* 「該当なし」の .none の文字サイズ・余白がかからないように（行ごとのずれの原因） */
 blockquote.q{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--acc-pale);font-size:14px;line-height:1.75;white-space:pre-wrap;border-radius:0 6px 6px 0}
 .kd{flex:none;color:var(--movie)}.kd.tv{color:var(--tv)}
-.dt{flex:none;color:var(--sub);font-size:13px;min-width:5.6em}
+.dt{flex:none;color:var(--sub);font-size:13px;width:5.8em;white-space:nowrap}
 .t{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px}
 .tt{font-weight:700;flex:0 1 auto;min-width:0}
 .sub{flex:0 1000 auto;display:flex;gap:10px;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;min-width:0}
@@ -92,9 +92,9 @@ blockquote.q{margin:6px 0 2px;padding:6px 10px;border-left:3px solid var(--acc);
 .meta .aw{color:var(--gold)}
 .tag{font-size:11px;border:1px solid var(--sub);color:var(--sub);border-radius:4px;padding:0 4px;margin-left:6px;font-weight:400;white-space:nowrap}
 mark{background:hsl(50 90% 85%);color:inherit;border-radius:2px}
-.more{display:block;margin:10px auto 40px;border:1px solid var(--acc);color:var(--acc);background:var(--card);border-radius:8px;padding:7px 20px;cursor:pointer}
+.more{display:block;margin:16px auto 40px;border:1px solid var(--acc);color:var(--acc);background:var(--card);border-radius:8px;padding:7px 20px;cursor:pointer}
 @media (min-width:641px){.tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-@media (max-width:640px){.sub{display:none}.t{display:block}.dt{min-width:4.9em;font-size:12px}}
+@media (max-width:640px){.sub{display:none}.t{display:block}.dt{width:5.4em;font-size:12px}}
 /* 個別ページ */
 #work{padding:14px 0 60px}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -126,7 +126,7 @@ mark{background:hsl(50 90% 85%);color:inherit;border-radius:2px}
 .awi .ico{color:var(--gold)}.awi .prize{color:var(--gold);font-weight:700}
 .ndl{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}
 .none{color:var(--sub);font-size:14px;padding:10px 2px}
-footer#credit{font-size:11px;color:var(--sub);padding:18px 14px 30px;line-height:1.5;border-top:1px solid var(--line);margin-top:10px}
+footer#credit{font-size:11px;color:var(--sub);padding:24px 16px 40px;line-height:1.6;border-top:1px solid var(--line);margin-top:16px}
 [hidden]{display:none!important}
 .src .ico img.fav{width:14px;height:14px;vertical-align:-2px;border-radius:2px;margin-right:3px}
 .dbr .dbi{display:inline-flex;align-items:center;margin-right:6px;vertical-align:-1px}
