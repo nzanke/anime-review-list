@@ -11,18 +11,17 @@ toSearch(); addEventListener('hashchange',toSearch);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"UD英数";src:url(lib/fonts/biz-udgothic-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}
 @font-face{font-family:"UD英数";src:url(lib/fonts/biz-udgothic-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}
 @font-face{font-family:"UDかっこ";src:url(lib/fonts/biz-udgothic-kakko-400.ttf) format("truetype");font-weight:400;font-display:swap;unicode-range:U+300C-300F}   /* カギかっこだけ等幅の全角（題名に密着しないように） */
 @font-face{font-family:"UDかっこ";src:url(lib/fonts/biz-udgothic-kakko-700.ttf) format("truetype");font-weight:700;font-display:swap;unicode-range:U+300C-300F}
-:root{--head:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;--ui:"UD英数","UDかっこ","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;
+:root{--ui:"UD英数","UDかっこ","BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;
   --ink:hsl(222 24% 18%);--sub:hsl(222 10% 46%);--line:hsl(222 16% 88%);--bg:hsl(222 20% 98%);--card:#fff;
   --acc:hsl(230 45% 38%);--pale:hsl(230 45% 95%)}
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
-h1,h2,h3{font-family:var(--head);font-weight:700}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header{background:var(--card);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;height:50px}
