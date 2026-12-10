@@ -61,17 +61,6 @@
      "src": "aw"
     },
     {
-     "id": "Lv9a69g",
-     "author": "オフレット",
-     "title": "Myself in the Film",
-     "type": "web",
-     "media": "アニ録ブログ",
-     "url": "https://www.otalog.jp/entry/2021/06/10/%E5%8A%87%E5%A0%B4%E3%82%A2%E3%83%8B%E3%83%A1%E3%80%8E%E6%98%A0%E7%94%BB%E5%A4%A7%E5%A5%BD%E3%81%8D%E3%83%9D%E3%83%B3%E3%83%9D%E3%81%95%E3%82%93%E3%80%8F%EF%BC%882021%E5%B9%B4%EF%BC%89%E3%83%AC%E3%83%93",
-     "date": "2021-06-10",
-     "year": 2021,
-     "src": "aw"
-    },
-    {
      "id": "Lde5cd5",
      "author": "ねりま",
      "title": "映画のなかのわたし‐たち",
@@ -79,6 +68,17 @@
      "media": "宇宙、日本、練馬",
      "url": "https://amberfeb.hatenablog.com/entry/2021/06/04/000000",
      "date": "2021-06-04",
+     "year": 2021,
+     "src": "aw"
+    },
+    {
+     "id": "Lv9a69g",
+     "author": "オフレット",
+     "title": "Myself in the Film",
+     "type": "web",
+     "media": "アニ録ブログ",
+     "url": "https://www.otalog.jp/entry/2021/06/10/%E5%8A%87%E5%A0%B4%E3%82%A2%E3%83%8B%E3%83%A1%E3%80%8E%E6%98%A0%E7%94%BB%E5%A4%A7%E5%A5%BD%E3%81%8D%E3%83%9D%E3%83%B3%E3%83%9D%E3%81%95%E3%82%93%E3%80%8F%EF%BC%882021%E5%B9%B4%EF%BC%89%E3%83%AC%E3%83%93",
+     "date": "2021-06-10",
      "year": 2021,
      "src": "aw"
     }
