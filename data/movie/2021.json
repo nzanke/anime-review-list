@@ -43,17 +43,6 @@
      "date": "2021-03-09",
      "year": 2021,
      "author": "ねりま"
-    },
-    {
-     "id": "Lpjowgh",
-     "type": "web",
-     "title": "たそがれどきの神話と倫理――『風の谷のナウシカ』感想、また『シン・エヴァンゲリオン』のこと",
-     "media": "宇宙、日本、練馬",
-     "url": "https://amberfeb.hatenablog.com/entry/2023/07/06/203550",
-     "src": "aw",
-     "date": "2023-07-06",
-     "year": 2023,
-     "author": "ねりま"
     }
    ],
    "aw": []
@@ -61,5 +50,13 @@
  },
  "add": [],
  "hide": [],
- "fix": {}
+ "fix": {},
+ "xl": {
+  "f1956": [
+   [
+    "https://amberfeb.hatenablog.com/entry/2023/07/06/203550",
+    "r"
+   ]
+  ]
+ }
 }
