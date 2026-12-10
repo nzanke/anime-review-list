@@ -1,0 +1,19 @@
+name: 配信先を JustWatch から集める
+on:
+  workflow_dispatch:
+    inputs:
+      args: {description: '例：--limit 20 ／ --kind movie --years 2020-2026（空なら全作品）', required: false, default: ''}
+  schedule:
+    - cron: '17 18 * * 0'   # 毎週月曜 3:17（日本時間）に全作品を取り直す
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/justwatch_vod.py ${{ inputs.args }}
+      - if: always()
+        run: |
+          git config user.name nzanke; git config user.email nzanke@users.noreply.github.com
+          git add catalog/vod && git commit -qm "配信先（JustWatch）" && git pull --rebase -q && git push || true
