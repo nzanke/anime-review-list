@@ -1,0 +1,15 @@
+name: dアニメストアの全作品名簿と照合
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 17 * * 0'   # 毎週月曜 2:47（日本時間）
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/danime_list.py && python3 tools/danime_match.py
+      - run: |
+          git config user.name nzanke; git config user.email nzanke@users.noreply.github.com
+          git add data/danime-works.json catalog/danime.json && git commit -qm "dアニメストアの名簿と照合" && git pull --rebase -q && git push || true

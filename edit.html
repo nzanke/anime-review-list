@@ -354,7 +354,8 @@ const courOf=md=>{let m=parseInt(md,10),d=parseInt((md||'').split('-')[1],10)||0
 const CATV='20261209-0713';
 let CFG=LS.get('arl-cfg',{token:''});
 const MAL={}, FM={};   // FM："movie/1981" -> {作品ID: Filmarksの作品ページ（a…/m…）}
-const EXT={}, VOD={};
+const EXT={}, VOD={}; let DAN=null;   // DAN：dアニメストアの作品番号（作品ID→[番号, s見放題/tレンタル]）
+function loadDan(){if(DAN) return;DAN={};fetch(`catalog/danime.json?d=${new Date().toISOString().slice(0,10)}`).then(r=>r.ok?r.json():{}).then(d=>{DAN=d||{};render()}).catch(()=>{})}
 function loadVod(k,y){const key=k+'/'+y;if(VOD[key]!==undefined) return;VOD[key]={};fetch(`catalog/vod/${k}/${y}.json?d=${new Date().toISOString().slice(0,10)}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){VOD[key]=d;render()}}).catch(()=>{})}   // JustWatch の配信先（毎週更新）
 function loadExt(k,y){const key=k+'/'+y;if(EXT[key]!==undefined) return;EXT[key]={};fetch(`catalog/ext/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){EXT[key]=d;render()}}).catch(()=>{})}   // Wikidata の作品番号（allcinema・映画.com など）
 function loadFm(k,y){const key=k+'/'+y;if(FM[key]!==undefined) return;FM[key]={};fetch(`catalog/filmarks/${k}/${y}.json?v=${CATV}`).then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){FM[key]=d;render()}}).catch(()=>{})}   // "movie/1981" -> {作品ID: マイアニメリストの番号}
@@ -782,15 +783,19 @@ function vodSection(w,y,k){
     if(t==='FLATRATE'||t==='FREE'||t==='ADS'){ if(!e.main) e.u=u; e.main=true }
     M.set(key,e);
   }
-  if(!M.has('v-danime')) M.set('v-danime',{key:'v-danime',u:'',names:new Set(['dアニメストア']),types:new Set(),main:false,search:true});
-  const D=M.get('v-danime'); D.u=`https://animestore.docomo.ne.jp/animestore/sch_pc?searchKey=${q}`;
+  // dアニメストア：全作品の名簿と照合できた作品は作品ページへ。できない作品は、JustWatch のチャンネルの有無で「配信あり」かを推し、作品名検索へ
+  const dn=(DAN||{})[w.id];
+  if(!M.has('v-danime')) M.set('v-danime',{key:'v-danime',u:'',names:new Set(['dアニメストア']),types:new Set(),main:false,search:!dn});
+  const D=M.get('v-danime');
+  if(dn){D.u=`https://animestore.docomo.ne.jp/animestore/ci_pc?workId=${dn[0]}`;D.names=new Set(['dアニメストア']);D.types=new Set([dn[1]==='t'?'レンタル':'見放題']);D.main=dn[1]!=='t';D.search=false}
+  else D.u=`https://animestore.docomo.ne.jp/animestore/sch_pc?searchKey=${q}`;
   const L=[...M.values()].sort((a,b)=>(b.main-a.main)||(a.search?1:0)-(b.search?1:0));
   const ico=e=>{const tip=[...e.names].join('・')+(e.search?'（作品名で検索）':'：'+[...e.types].join('・'));
     const img=e.key.startsWith('v-')?`<img src="img/fav/${e.key}.png" alt="${esc(tip)}" width="22" height="22" loading="lazy">`:`<span class="vtx">${esc([...e.names][0])}</span>`;
     return `<a class="vic${e.main?'':' sub'}" href="${esc(e.u)}" target="_blank" rel="noopener" title="${esc(tip)}">${img}</a>`};
   const jw=v?`https://www.justwatch.com${encodeURI(v.p)}`:`https://www.justwatch.com/jp/%E6%A4%9C%E7%B4%A2?q=${q}`;
   const loaded=VOD[k+'/'+y]&&Object.keys(VOD[k+'/'+y]).length;
-  const none=!v||!(v.o||[]).length;
+  const none=(!v||!(v.o||[]).length)&&!dn;
   return `<section class="sec s-vod"><h3>${ic('tv')}配信${none?`<span class="vnone">${loaded?'JustWatch に配信先なし':'未調査'}</span>`:''}</h3><div class="vrow">${L.map(ico).join('')}<a class="vic jw" href="${esc(jw)}" target="_blank" rel="noopener" title="JustWatch で${v?'詳しく見る':'探す'}（毎週更新）"><img src="img/fav/v-justwatch.png" alt="JustWatch" width="22" height="22" loading="lazy"></a></div></section>`;
 }
 function workBody(w,y){
@@ -802,7 +807,7 @@ function workBody(w,y){
   if(w.min) info.push(`<span title="上映時間">${ic('clock')}${w.min}分（${lenCls(w.min)}）</span>`);
   if(w.studio) info.push(`<span title="制作">${ic('studio')}${esc(w.studio)}</span>`);
   loadMal(kind,y);
-  loadFm(kind,y); loadExt(kind,y); loadVod(kind,y);
+  loadFm(kind,y); loadExt(kind,y); loadVod(kind,y); loadDan();
   const dbs=dbItems(kind,w.orig||w.title,w.added?'':w.wiki,(MAL[kind+'/'+y]||{})[w.id],(FM[kind+'/'+y]||{})[w.id],(EXT[kind+'/'+y]||{})[w.id],y);
   const extH=`<div class="exts"><a class="ext page" href="./edit.html#w/${kind}/${y}/${encodeURIComponent(w.id)}">${ic('doc')}個別ページ</a></div>`;
   if(w.dir) info.push(`<span title="監督">${ic('mega')}${esc(w.dir)}</span>`);
