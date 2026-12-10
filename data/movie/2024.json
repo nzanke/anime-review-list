@@ -3,6 +3,17 @@
   "f2211": {
    "rv": [
     {
+     "id": "L99yevq",
+     "author": "氷川竜介",
+     "title": "「きみの色」スクリーンへ飛ばした心情の反射【「アニメに歴史あり」】",
+     "type": "web",
+     "media": "アニメハック",
+     "url": "https://anime.eiga.com/news/column/hikawa_rekishi/122013/",
+     "date": "2024-08-31",
+     "year": 2024,
+     "src": "aw"
+    },
+    {
      "id": "Lnxj2ie",
      "author": "才華",
      "title": "公転する太陽──山田尚子『きみの色』における惑星とポエジーについて",
@@ -14,15 +25,26 @@
      "src": "aw"
     },
     {
-     "id": "L99yevq",
-     "author": "氷川竜介",
-     "title": "「きみの色」スクリーンへ飛ばした心情の反射【「アニメに歴史あり」】",
+     "id": "L15xp31n",
      "type": "web",
-     "media": "アニメハック",
-     "url": "https://anime.eiga.com/news/column/hikawa_rekishi/122013/",
-     "date": "2024-08-31",
+     "title": "「きみの色」自分の“色”が見えない少女が“更新”されていく瞬間【藤津亮太のアニメの門V 110回】",
+     "media": "アニメ！アニメ！",
+     "url": "https://animeanime.jp/article/2024/09/09/86448.html",
+     "src": "aw",
+     "date": "2024-09-09",
      "year": 2024,
-     "src": "aw"
+     "author": "藤津亮太"
+    },
+    {
+     "id": "L8iq513",
+     "type": "web",
+     "title": "日常をめぐるパラレルなユニゾン────『きみの色』感想",
+     "media": "宇宙、日本、練馬",
+     "url": "https://amberfeb.hatenablog.com/entry/2024/08/30/114051",
+     "src": "aw",
+     "date": "2024-08-30",
+     "year": 2024,
+     "author": "ねりま"
     }
    ],
    "aw": []
