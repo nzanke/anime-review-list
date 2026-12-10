@@ -365,11 +365,12 @@ function autoSec(r){
 const secOf=r=>(r.sec&&r.sec!=='md'&&r.sec!=='vd')?r.sec:autoSec(r);
 function srLine(r){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
+  const iv=secOf(r)==='iv', kq=x=>iv?x:`「${x}」`;   // インタビュー・対談は著者もカギかっこも出さない
   let b='';
-  if(t==='ndl') b=`<span class="ti">${link((r.title?`「${esc(r.title)}」`:'')+`『${esc(r.book)}』`)}</span>${r.publisher?` <span class="src">${esc(r.publisher)}</span>`:''}${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}${r.pages?` <span class="y">p.${esc(r.pages)}</span>`:''} <span class="ndl" title="国立国会図書館デジタルコレクション">${ic('lib')}NDL</span>`;
-  else if(t==='web') b=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
-  else b=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
-  return `<li class="it">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${b}${r.quote?`<blockquote class="q">${esc(r.quote)}</blockquote>`:''}</li>`;
+  if(t==='ndl') b=`<span class="ti">${link((r.title?kq(esc(r.title)):'')+`『${esc(r.book)}』`)}</span>${r.publisher?` <span class="src">${esc(r.publisher)}</span>`:''}${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}${r.pages?` <span class="y">p.${esc(r.pages)}</span>`:''} <span class="ndl" title="国立国会図書館デジタルコレクション">${ic('lib')}NDL</span>`;
+  else if(t==='web') b=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
+  else b=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
+  return `<li class="it">${r.author&&!iv?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${b}${r.quote?`<blockquote class="q">${esc(r.quote)}</blockquote>`:''}</li>`;
 }
 async function showWork(k,y,id){
   $('#search').hidden=true; const el=$('#work'); el.hidden=false;

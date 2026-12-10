@@ -694,18 +694,19 @@ function qFields(e,ph){const Q=qList(e.v&&e.v.quote);return (Q.length?Q:['']).ma
 function qCollect(f){const Q=[...f.querySelectorAll('textarea[name=quote]')].map(x=>x.value.trim()).filter(Boolean);return Q.length>1?Q:(Q[0]||'')}
 function srLine(r,i,n){
   const t=r.type||'ndl', link=x=>r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${x}</a>`:x;
+  const iv=secOf(r)==='iv', kq=x=>iv?x:`「${x}」`;   // インタビュー・対談は著者を出さないので、記事名のカギかっこも要らない
   let body='';
   if(t==='ndl'){
     const parts=[];
-    if(r.title) parts.push(`「${esc(r.title)}」`);
+    if(r.title) parts.push(kq(esc(r.title)));
     parts.push(`『${esc(r.book)}』`);
     body=`<span class="ti">${link(parts.join(''))}</span>${r.publisher?` <span class="src">${esc(r.publisher)}</span>`:''}${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}${r.pages?` <span class="y">p.${esc(r.pages)}</span>`:''} <span class="ndl" title="国立国会図書館デジタルコレクション">${ic('lib')}NDL</span>`;
   }else if(t==='web'){
-    body=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
+    body=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('globe')}</span>${esc(r.media)}</span>${r.date||r.year?` <span class="y">${ic('cal')}${esc(fmtDate(r))}</span>`:''}`;
   }else{
-    body=`<span class="ti">${link(`「${esc(r.title)}」`)}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
+    body=`<span class="ti">${link(kq(esc(r.title)))}</span> <span class="src"><span class="ico">${ic('book')}</span>『${esc(r.media)}』${r.publisher?esc(r.publisher):''}</span>${r.year?` <span class="y">${ic('cal')}${esc(r.year)}</span>`:''}`;
   }
-  return `<li class="rv" data-r="${r.id}"><span class="txt">${r.author?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${body}${qHtml(r)}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="sr" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="sr" data-dir="1" title="下へ"${i===n-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="sr" title="資料を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="sr" title="資料を削除">${ic('trash')}</button></span></li>`;
+  return `<li class="rv" data-r="${r.id}"><span class="txt">${r.author&&!iv?`<span class="au"><span class="ico">${ic('person')}</span>${esc(r.author)}</span>`:''}${body}${qHtml(r)}${r.src&&editMode?'<span class="tag au" title="インタビュー検索から取り込んだ記事">取込</span>':''}</span><span class="ops"><button class="ib" data-act="moveArt" data-t="sr" data-dir="-1" title="上へ"${i===0?' disabled':''}>${ic('up')}</button><button class="ib" data-act="moveArt" data-t="sr" data-dir="1" title="下へ"${i===n-1?' disabled':''}>${ic('down')}</button><button class="ib" data-act="editArt" data-t="sr" title="資料を編集">${ic('pen')}</button><button class="ib del" data-act="delArt" data-t="sr" title="資料を削除">${ic('trash')}</button></span></li>`;
 }
 function artSection(w,t){
   loadLinks(w.id);
