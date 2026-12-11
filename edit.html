@@ -284,6 +284,7 @@ blockquote.q+blockquote.q{margin-top:6px}
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-yen" viewBox="0 0 24 24"><path d="M6 4l6 8 6-8M12 12v8M7.5 13h9M7.5 16.5h9"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M10 17h4v4h-4z"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></symbol>
@@ -459,7 +460,7 @@ function works(k,y){
   const hide=new Set(u.hide), list=[];
   const mk=(id,title,md,studio,dir,added,cour,min,wiki)=>{
     const f=u.fix[id]||{}, s=u.w[id]||{};
-    return {id,title:f.title||title,md,studio,dir,added,cour:k==='tv'?(f.cour||cour||courOf(md)):null,rv:s.rv||[],aw:s.aw||[],iv:s.iv||[],sr:s.sr||[],orig:title,min:min||0,wiki:wiki||'',soshu:!!SOSHU[id],...cnts(u,id,s)};
+    return {id,title:f.title||title,md,studio,dir,added,cour:k==='tv'?(f.cour||cour||courOf(md)):null,rv:s.rv||[],aw:s.aw||[],iv:s.iv||[],sr:s.sr||[],bo:s.bo||null,orig:title,min:min||0,wiki:wiki||'',soshu:!!SOSHU[id],...cnts(u,id,s)};
   };
   for(const [id,t,md,st,dr,mn,wk] of CAT[key]) if(!hide.has(id)) list.push(mk(id,t,md,st,dr,false,null,mn,wk));
   for(const a of u.add) list.push(mk(a.id,a.title,a.md||'','','',true,a.cour));
@@ -475,7 +476,7 @@ function hiddenWorks(k,y){
 let syncTimer=null, syncing=false;
 function markDirty(k,y){
   const u=ud(k,y);
-  for(const id in u.w){const x=u.w[id];for(const t of ['iv','sr']) if(x[t]&&!x[t].length) delete x[t];if(!x.rv.length&&!x.aw.length&&!(x.iv||[]).length&&!(x.sr||[]).length) delete u.w[id]}
+  for(const id in u.w){const x=u.w[id];for(const t of ['iv','sr']) if(x[t]&&!x[t].length) delete x[t];if(!x.rv.length&&!x.aw.length&&!x.bo&&!(x.iv||[]).length&&!(x.sr||[]).length) delete u.w[id]}
   for(const id in u.fix){if(!u.fix[id].title&&!u.fix[id].cour) delete u.fix[id]}
   const mine=a=>(a||[]).filter(x=>!x.src).length;
   if(u.xl&&!Object.keys(u.xl).length) delete u.xl;
@@ -867,15 +868,19 @@ function workBody(w,y){
   h+=SINGLE?`<div class="info">${info.join('')}</div>`:vodSection(w,y,kind,true)+(w.title!==w.orig?`<div class="info"><span title="台帳の題名">台帳：${esc(w.orig)}</span></div>`:'');   // 年表：日付・分数・制作・監督は見出しにあるので、代わりに配信を1行
   if(SINGLE) h+=extH;   // 年表では作品名が個別ページへのリンク
   // 作品の独立した個別ページ（検索ページ）へ
-  if(aw.length||editMode){
+  const bo=kind==='movie'?w.bo:null;   // 興行収入：受賞歴の欄に入れる（映画だけ、1作品に1件）
+  if(aw.length||bo||editMode){
     h+=`<section class="sec s-aw"><h3>${ic('trophy')}受賞歴${aw.length?`<span class="cnt">${aw.length}</span>`:''}</h3><ul>`;
-    if(!aw.length) h+='<li class="empty">まだありません</li>';
+    if(editing&&editing.t==='bo'&&editing.w===w.id) h+='<li>'+boForm(editing)+'</li>';
+    else if(bo) h+=`<li class="awl bol"><span class="txt"><span class="ico">${ic('yen')}</span>興行収入 <span class="prize">${esc(bo.v)}</span>${bo.at?` <span class="y">${esc(bo.at)}</span>`:''}${bo.src?` <span class="y">${esc(bo.src)}</span>`:''}</span><span class="ops"><button class="ib" data-act="editBo" title="興行収入を編集">${ic('pen')}</button><button class="ib del" data-act="delBo" title="興行収入を削除">${ic('trash')}</button></span></li>`;
+    if(!aw.length&&!bo&&!(editing&&editing.t==='bo'&&editing.w===w.id)) h+='<li class="empty">まだありません</li>';
     for(const a of aw){
       if(editing&&editing.t==='aw'&&editing.id===a.id){h+='<li>'+awForm(editing)+'</li>';continue}
       h+=`<li class="awl" data-a="${a.id}"><span class="txt"><span class="ico">${ic('trophy')}</span>${esc(a.name)}${a.prize?` <span class="prize">${esc(a.prize)}</span>`:''}${a.year?` <span class="y">${ic('cal')}${esc(a.year)}</span>`:''}</span><span class="ops"><button class="ib" data-act="editAw" title="受賞歴を編集">${ic('pen')}</button><button class="ib del" data-act="delAw" title="受賞歴を削除">${ic('trash')}</button></span></li>`;
     }
     h+='</ul>';
     h+= editing&&editing.t==='aw'&&editing.isNew&&editing.w===w.id ? awForm(editing) : `<button class="add" data-act="addAw">${ic('plus')}受賞歴を追加</button>`;
+    if(kind==='movie'&&!bo&&!(editing&&editing.t==='bo'&&editing.w===w.id)) h+=`<button class="add" data-act="addBo">${ic('plus')}興行収入を追加</button>`;
     h+='</section>';
   }
   h+=artSection(w,'rv')+artSection(w,'sr')+(SINGLE?vodSection(w,y,kind):'')+SECS.filter(x=>x[0]!=='sr').map(x=>artSection(w,x[0])).join('');   // 配信は開いた欄の最後（折りたたむ欄の前）
@@ -925,6 +930,12 @@ function rvForm(e){
   <label data-paper${web?' hidden':''}>${ic('cal')}発表年<input type="number" name="year" min="1900" max="2100" value="${val(e,'year')}"></label>
   <label data-web${web?'':' hidden'}>${ic('cal')}発表日<input type="date" name="date" value="${val(e,'date')}"></label>
   <div class="qbox"><span class="ql">引用文</span>${qFields(e,'任意（記事から引いた文。改行もそのまま表示）')}</div>
+  ${btns}</form>`;
+}
+function boForm(e){
+  return `<form class="f" data-form="bo"><label>${ic('yen')}興行収入<input type="text" name="v" required placeholder="例：31.6億円" value="${val(e,'v')}"></label>
+  <label>時点・注記<input type="text" name="at" placeholder="例：最終／2017年3月時点" value="${val(e,'at')}"></label>
+  <label>出典<input type="text" name="src" placeholder="例：日本映画製作者連盟" value="${val(e,'src')}"></label>
   ${btns}</form>`;
 }
 function awForm(e){
@@ -1012,6 +1023,9 @@ document.addEventListener('click',async ev=>{
     }
     case 'addAw': editing={t:'aw',isNew:true,w:c.id,y:c.y,v:{year:c.y}}; openSet.add('w-'+c.id); render(); break;
     case 'editAw': {const id=b.closest('[data-a]').dataset.a; editing={t:'aw',id,w:c.id,y:c.y,v:c.w.aw.find(a=>a.id===id)}; render(); break}
+    case 'addBo': editing={t:'bo',isNew:true,w:c.id,y:c.y,v:{}}; openSet.add('w-'+c.id); render(); break;
+    case 'editBo': editing={t:'bo',w:c.id,y:c.y,v:c.w.bo}; render(); break;
+    case 'delBo': {const s=slot(kind,c.y,c.id), item=s.bo; delete s.bo; undoStack.push({k:kind,y:c.y,type:'bo',w:c.id,item,i:-1}); markDirty(kind,c.y); render(); toast(`興行収入「${item.v}」を削除しました`,true); break}
     case 'delAw': {
       const s=slot(kind,c.y,c.id), id=b.closest('[data-a]').dataset.a, i=s.aw.findIndex(a=>a.id===id), item=s.aw[i];
       s.aw.splice(i,1); undoStack.push({k:kind,y:c.y,type:'aw',w:c.id,item,i});
@@ -1022,6 +1036,7 @@ document.addEventListener('click',async ev=>{
       await ensureYear(u.k,u.y); const d=ud(u.k,u.y);
       if(u.type==='add') d.add.splice(u.i,0,u.item);
       else if(u.type==='hide') d.hide=d.hide.filter(x=>x!==u.id);
+      else if(u.type==='bo') slot(u.k,u.y,u.w).bo=u.item;
       else{const s=slot(u.k,u.y,u.w);if(u.i>=0) s[u.type].splice(u.i,0,u.item);if(u.item&&u.item.src) dropXl(u.k,u.y,u.w,u.item.url)}
       markDirty(u.k,u.y); render();
       toast(undoStack.length?'元に戻しました（さらに戻せます）':'元に戻しました',undoStack.length>0);
@@ -1102,6 +1117,8 @@ document.addEventListener('submit',async ev=>{
       for(const k of ['author','inter','url']) if(!r[k]) delete r[k];
       const L=s[e.t]; if(e.v&&e.v.src) r.src=e.v.src;
       if(e.isNew) L.push(r); else{const i=L.findIndex(x=>x.id===e.id); if(i>=0) L[i]=r; else L.push(r)}
+    }else if(f.dataset.form==='bo'){
+      s.bo={v:fd.v.trim()}; if(fd.at) s.bo.at=fd.at.trim(); if(fd.src) s.bo.src=fd.src.trim();
     }else{
       const a={id:e.isNew?uid():e.id,name:fd.name,prize:fd.prize,year:fd.year?+fd.year:''};
       if(!a.prize) delete a.prize; if(!a.year) delete a.year;
