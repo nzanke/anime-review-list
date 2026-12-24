@@ -1,0 +1,25 @@
+name: 登録数（Filmarks・MyAnimeList）を集める
+on:
+  workflow_dispatch:
+    inputs:
+      args: {description: '--test で試しだけ、--recent で今年と去年だけ（空なら全作品）', required: false, default: ''}
+  schedule:
+    - cron: '23 19 * * 2'    # 毎週水曜 4:23（日本時間）に今年と去年の作品
+    - cron: '23 19 1 * *'    # 毎月2日 4:23（日本時間）に全作品
+concurrency: {group: popularity, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/popularity.py ${{ github.event.schedule == '23 19 * * 2' && '--recent' || inputs.args }}
+      - if: ${{ !contains(inputs.args, '--test') }}
+        run: |
+          git config user.name nzanke; git config user.email nzanke@users.noreply.github.com
+          git add catalog/pop catalog/pop.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "登録数（Filmarks・MyAnimeList）を更新"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
