@@ -39,6 +39,11 @@ p.lead{color:var(--sub);margin:0 0 16px}
 .choice small{color:var(--sub);font-size:13px;line-height:1.5}
 @media (max-width:560px){.choice{grid-template-columns:1fr;gap:16px}.choice a{padding:20px 16px}}
 </style>
+<script>
+/* 古い版のまま表示されないように：version.txt と照らし、違えば1度だけ読み直す。ページを直したら APPV と version.txt を同じ値に */
+const APPV='20261224-2107';
+fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===APPV) return;try{if(sessionStorage.getItem('arl-v')===v) return;sessionStorage.setItem('arl-v',v)}catch(e){return}location.reload()}).catch(()=>{});
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

@@ -127,6 +127,20 @@ mark{background:hsl(50 90% 85%);color:inherit;border-radius:2px}
 .ndl{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}
 .none{color:var(--sub);font-size:14px;padding:10px 2px}
 footer#credit{font-size:11px;color:var(--sub);padding:24px 16px 40px;line-height:1.6;border-top:1px solid var(--line);margin-top:16px}
+/* 登録数（Filmarks・MyAnimeList）：行の右端に幅をそろえた2列。多いほど黄→橙→赤 */
+.pop{flex:none;display:inline-flex;gap:4px}
+.pn{display:inline-flex;align-items:center;gap:4px;width:68px;height:22px;padding:0 6px;border-radius:4px;font-size:12.5px;line-height:1;white-space:nowrap;color:var(--sub);font-weight:400}
+.pn img{width:13px;height:13px;border-radius:2px;flex:none}
+.pn b{margin-left:auto;font-weight:inherit}
+.pn.p1{background:hsl(50 80% 93%);color:var(--ink)}
+.pn.p2{background:hsl(47 92% 80%);color:var(--ink);font-weight:700}
+.pn.p3{background:hsl(32 95% 72%);color:var(--ink);font-weight:700}
+.pn.p4{background:hsl(6 72% 50%);color:#fff;font-weight:700}
+@media (max-width:640px){   /* 狭い画面：1段目に作品名、2段目に日付と記事の数、右端に登録数 */
+  .row{display:grid;grid-template-columns:30px auto auto 1fr auto;grid-template-areas:"th t t t pop" "th len dt meta pop";gap:2px 8px;padding:8px 10px}
+  .row .th{grid-area:th}.row .t{grid-area:t}.row .len{grid-area:len}.row .len.none{display:none}.row .dt{grid-area:dt;width:auto}.row .meta{grid-area:meta}.row .pop{grid-area:pop}
+}
+@media (max-width:640px){.pop{flex-direction:column;gap:2px}.pn{width:62px;height:19px;padding:0 5px;font-size:12px}}
 [hidden]{display:none!important}
 .src .ico img.fav{width:14px;height:14px;vertical-align:-2px;border-radius:2px;margin-right:3px}
 .dbr .dbi{display:inline-flex;align-items:center;margin-right:6px;vertical-align:-1px}
@@ -136,6 +150,11 @@ footer#credit{font-size:11px;color:var(--sub);padding:24px 16px 40px;line-height
 .srq{display:inline-flex;vertical-align:-2px;margin-left:3px;opacity:.6}.srq .i{width:12px;height:12px}
 .sfav{width:14px;height:14px;border-radius:3px;vertical-align:-2px}
 </style>
+<script>
+/* 古い版のまま表示されないように：version.txt と照らし、違えば1度だけ読み直す。ページを直したら APPV と version.txt を同じ値に */
+const APPV='20261224-2107';
+fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===APPV) return;try{if(sessionStorage.getItem('arl-v')===v) return;sessionStorage.setItem('arl-v',v)}catch(e){return}location.reload()}).catch(()=>{});
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -211,7 +230,7 @@ const lenCls=m=>m<30?'短編':m<60?'中編':'長編';
 const kindOf=id=>id[0]==='f'?'movie':'tv';
 const OPT=Object.assign({fTitle:true,fDir:false,fStudio:false,movie:true,tv:true,onlyArt:false,soshu:true,mid:true,short:true},LS.get('arv-opts',{}));
 // 台帳・表紙を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261209-0713';
+const CATV='20261224-2109';
 let TITLES=null, STAFF=null, HAS={}, SOSHU={}, THUMBS=null;
 let LCNT=null;   // インタビュー検索から取り込んだ記事の件数 {w:{作品ID:[インタビュー,レビュー]}}（links/count.json）
 // 作品ごとの件数：手で入れた記事（has.json）＋取り込み記事−年表で削除した取り込み記事
@@ -244,6 +263,7 @@ async function ensureIndex(){
   if((OPT.fDir||OPT.fStudio)&&!STAFF) ps.push(loadStaff());
   if(ps.length){$('#info').textContent='索引を読み込み中…';await Promise.all(ps)}
   if(!THUMBS) getJSON('catalog/thumbs.json').then(d=>{THUMBS=d||{};refreshRows()}).catch(()=>{THUMBS={}});
+  if(!POPS) fetch('catalog/pop.json?d='+new Date().toISOString().slice(0,10)).then(r=>r.ok?r.json():{}).then(d=>{POPS=d||{};refreshRows()}).catch(()=>{});
   if(!STAFF&&matchMedia('(min-width:641px)').matches) loadStaff().then(refreshRows);
 }
 let staffP=null;
@@ -281,6 +301,17 @@ async function search(){
   $('#info').textContent=hits.length?`${hits.length.toLocaleString()}件`:'見つかりませんでした';
 }
 function fmtD(d){const m=String(d).match(/^(\d{4})(?:-(\d\d)(?:-(\d\d))?)?/);if(!m)return '';return m[1]+(m[2]?'/'+(+m[2])+(m[3]?'/'+(+m[3]):''):'')}
+/* ---------- 登録数（tools/popularity.py が集めた Filmarks・MyAnimeList の数）---------- */
+// 色の区切り：その種類（映画・テレビ）の作品全体の中での位置。上から約3%・10%・25%・50%
+const POPLV={movie:[[1400, 6300, 22000, 110000], [11000, 55000, 190000, 460000]],tv:[[360, 1400, 4400, 12000], [34000, 150000, 420000, 1100000]]};
+const popNum=n=>n<10000?n.toLocaleString():n<100000?(Math.floor(n/1000)/10)+'万':Math.floor(n/10000)+'万';
+function popHtml(k,v){
+  return '<span class="pop">'+[['filmarks','Filmarks'],['mal','MyAnimeList']].map(([f,s],i)=>{
+    const n=(v||[])[i]||0, lv=n?POPLV[k][i].filter(x=>n>=x).length:0;
+    return `<span class="pn p${lv}" title="${s}の登録数 ${n?n.toLocaleString():'なし'}"><img src="img/fav/${f}.png" alt="${s}"><b>${n?popNum(n):'–'}</b></span>`;
+  }).join('')+'</span>';
+}
+let POPS=null;   // {作品ID:[Filmarks, MyAnimeList]}
 function rowHtml(w){
   const k=w.k||kindOf(w.id), y=String(w.date).slice(0,4), st=STAFF&&STAFF[w.id], h=HAS[w.id];
   const dirs=st?(st.dir||'').split('、').filter(Boolean):[], sts=st?(st.studio||'').split('、').filter(x=>x&&x!=='-'):[];
@@ -288,7 +319,7 @@ function rowHtml(w){
   const len=k==='movie'?(w.min?`<span class="len l${lenCls(w.min)[0]}" title="${lenCls(w.min)}（${w.min}分）">${lenCls(w.min)[0]}</span>`:'<span class="len none"></span>'):'<span class="len none"></span>';
   const c=cnt(w.id), meta=c[0]+c[1]+c[2]?`<span class="meta">${c[0]?`<span title="レビュー">${ic('doc')}${c[0]}</span>`:''}${c[1]?`<span title="資料">${ic('lib')}${c[1]}</span>`:''}${c[2]?`<span class="aw" title="受賞歴">${ic('trophy')}${c[2]}</span>`:''}</span>`:'';
   const th=thumb(w.id,'small');
-  return `<li><a class="row" href="./edit.html#w/${k}/${y}/${encodeURIComponent(w.id)}"><span class="th">${th?`<img src="${th}" alt="" loading="lazy" decoding="async">`:ic(k==='tv'?'tv':'film')}</span>${len}<span class="dt">${fmtD(w.date)}</span><span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${SOSHU[w.id]?'<span class="tag">総集編</span>':''}</span>${sub}</span>${meta}</a></li>`;
+  return `<li><a class="row" href="./edit.html#w/${k}/${y}/${encodeURIComponent(w.id)}"><span class="th">${th?`<img src="${th}" alt="" loading="lazy" decoding="async">`:ic(k==='tv'?'tv':'film')}</span>${len}<span class="dt">${fmtD(w.date)}</span><span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${SOSHU[w.id]?'<span class="tag">総集編</span>':''}</span>${sub}</span>${meta}${popHtml(k,(POPS||{})[w.id])}</a></li>`;
 }
 function more(){
   const n=Math.min(hits.length,shown+100);

@@ -9,9 +9,10 @@
   題名の末尾の「（第1期）」は外し、「第一章」は「第1章」にしてから比べる
   候補が1つで題名がほぼ同じ（8割5分以上が一致、年が前後1年以内）なら確か
   確か … 題名（全角半角・カタカナひらがな・記号の違いは無視）が一致し、年が前後1年以内で、候補が1つに絞れる
+  2回目 … 「第1期」「Season 1」などの書き方と放送の季節（映画は年）を使い、候補が互いに1つのものを結び付ける
   迷う … 題名がほぼ同じ（文字の9割以上が一致）か、題名は一致しても候補が複数あるもの
 """
-import difflib, glob, json, os, re, unicodedata
+import difflib, glob, json, os, re, sys, unicodedata
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = lambda *a: os.path.join(ROOT, *a)
@@ -30,6 +31,91 @@ def code(url):
         return 'a' + m.group(1)
     m = re.search(r'/movies/(\d+)', url)
     return 'm' + m.group(1) if m else ''
+
+
+KAN = '一二三四五六七八九'
+
+
+def split_season(t):
+    """題名から期の書き方を外し、(外した題名, 何期か。書いてなければ None) を返す"""
+    t = unicodedata.normalize('NFKC', t or '')
+    t = re.sub(r'第([一二三四五六七八九])(期|シリーズ|シーズン)', lambda m: '第%d%s' % (KAN.index(m.group(1)) + 1, m.group(2)), t)
+    t = re.sub(r'\(第\d+作\)|第\d+作$', '', t)
+    n = None
+    for w, k in (('ファースト', 1), ('セカンド', 2), ('サード', 3)):
+        if re.search(w + r'\s*(シーズン|シリーズ)', t):
+            n = k; t = re.sub(w + r'\s*(シーズン|シリーズ)', '', t)
+    pat = r'第\s*(\d)\s*(?:期|シリーズ|シーズン)|(?:Season|シーズン)\s*(\d)|(\d)(?:st|nd|rd|th)\s*(?:season|シーズン)'
+    m = re.search(pat, t, re.I)
+    if m:
+        n = int(m.group(1) or m.group(2) or m.group(3)); t = re.sub(pat, '', t, flags=re.I)
+    return norm(t), n
+
+
+def quarter(date):
+    """放送開始日 → Filmarks の季節（年, 1/4/7/10）。3・6・9・12月の後半の開始は次の季節にも入れる"""
+    p = date.split('-')
+    if len(p) < 2:
+        return set()
+    y, m, d = int(p[0]), int(p[1]), int(p[2]) if len(p) > 2 else 15
+    qs = {(y, (m - 1) // 3 * 3 + 1)}
+    if m % 3 == 0 and d >= 15:
+        qs.add((y + (m == 12), m % 12 + 1))
+    return qs
+
+
+def second_pass(rows, fl, dec, found, unsure):
+    """1回目で決まらなかった作品を、期の書き方と放送の季節（映画は年）で結び付ける。候補が互いに1つのときだけ"""
+    used = set(found.values())
+    pool = {}
+    for k, t, u, y, q in fl:
+        c = code(u)
+        if c in used:
+            continue
+        b, n = split_season(t)
+        key = (k, int(q[:4]), int(q[5:])) if k == 'tv' and q else (k, int(y)) if k == 'movie' and str(y).isdigit() else None
+        if key and b:
+            pool.setdefault(key, []).append((b, n, c, t))
+    nums = lambda s: re.findall(r'\d+', re.sub(r'[ⅰ-ⅹ]', '', s))
+    pick, back, names = {}, {}, {}
+    for wid, title, date, *_ in rows:
+        if wid in found or wid in dec:
+            continue
+        movie = wid.startswith('f')
+        b, n = split_season(title)
+        if len(b) < 2:
+            continue
+        keys = [('movie', int(date[:4]))] if movie else [('tv',) + q for q in quarter(date)]
+        best = {}
+        for key in keys:
+            for b2, n2, c, t2 in pool.get(key, []):
+                if (n or 1) != (n2 or 1) and not (n is None and b != b2) and not (n2 is None and b != b2):
+                    continue
+                if n and n2 and n != n2:
+                    continue
+                lo, hi = sorted((b, b2), key=len)
+                if b == b2:
+                    sc = 3
+                elif not movie and len(lo) >= 4 and hi.startswith(lo):
+                    sc = 2
+                elif difflib.SequenceMatcher(None, b, b2).ratio() >= 0.85 and nums(b) == nums(b2):
+                    sc = 1
+                else:
+                    continue
+                best[c] = max(sc, best.get(c, 0)); names[c] = t2
+        if best:
+            top = max(best.values())
+            cs = [c for c in best if best[c] == top]
+            if len(cs) == 1:
+                pick[wid] = (cs[0], top); back.setdefault(cs[0], []).append((top, wid))
+    done = {}
+    for c, ws in back.items():
+        top = max(ws)[0]
+        w = [x for s, x in ws if s == top]
+        if len(w) == 1:
+            found[w[0]] = c; done[w[0]] = (names[c], top)
+    unsure[:] = [x for x in unsure if x['id'] not in done]
+    return done
 
 
 def main():
@@ -70,6 +156,11 @@ def main():
             found[wid] = code(cands[0][1]); continue
         if cands:
             unsure.append({'id': wid, 'title': title, 'date': date, 'cands': [{'t': c[0], 'u': c[1], 'y': c[2]} for c in cands[:4]]})
+    done = second_pass(rows, fl, dec, found, unsure)
+    if '--show' in sys.argv:
+        t = {r[0]: r for r in rows}
+        for w, (n, sc) in done.items():
+            print(sc, t[w][2], t[w][1], '→', n)
     # 年ごとに書き出す
     if os.path.isdir(P('catalog', 'filmarks')):
         import shutil; shutil.rmtree(P('catalog', 'filmarks'))

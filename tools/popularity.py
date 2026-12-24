@@ -1,6 +1,6 @@
 """作品ごとの登録数（Filmarks の Mark! 数、MyAnimeList の Members 数）を集める（GitHub Actions で動かす）。
 
-使い方：python3 tools/popularity.py [--test | --recent]
+使い方：python3 tools/popularity.py [--test | --recent | --missing]
   Filmarks   ：季節ごとの一覧（/list-anime/release_year/年/月）とアニメ映画の一覧（/list/genre/61）
   MyAnimeList：季節ごとの一覧（/anime/season/年/季節）。1ページに全作品の登録数が載っている
   一覧にない作品だけ、作品ページを1件ずつ読む（1回の上限 FILL 件）
@@ -8,6 +8,8 @@
 出力：catalog/pop/{movie,tv}/<年>.json と catalog/pop.json（検索ページ用） … {作品ID: [Filmarks, MyAnimeList]}（ない側は 0）
 --test  ：2季節・映画1ページ・作品ページ2件だけ読み、保存しない
 --recent：今年と去年の作品だけ取り直す（ほかの年は前の数のまま）
+--missing：番号はあるのにまだ数のない作品だけ、作品ページを読む（結び付けを足したあとに使う）
+同じ MyAnimeList の番号が複数の作品に付いているときは、いちばん古い作品だけに数を出す（総集編の特番などに本編の数が出ないように）
 読めなかったページの作品は、前に取った数を残す。
 """
 import glob, html, json, os, re, sys, time, urllib.error, urllib.request
@@ -16,7 +18,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = lambda *a: os.path.join(ROOT, *a)
 UA = 'Mozilla/5.0 (compatible; anime-review-list/1.0; +https://nzanke.github.io/anime-review-list/)'
 FM, MAL = 'https://filmarks.com', 'https://myanimelist.net'
-TEST, RECENT = '--test' in sys.argv, '--recent' in sys.argv
+TEST, RECENT, MISSING = '--test' in sys.argv, '--recent' in sys.argv, '--missing' in sys.argv
 FILL = 2 if TEST else 700
 last, fails = {}, []
 
@@ -99,23 +101,30 @@ def main():
                 fc = F.get(w[0]) or re.sub(r'^movies/', 'm', re.sub(r'^animes/', 'a', x.get('f') or ''))
                 works.append((w[0], kind, y, fc, int(M.get(w[0]) or x.get('m') or 0)))
     old = load(P('catalog', 'pop.json'), {})
-    ys = [2016] if TEST else [this - 1, this] if RECENT else range(1957, this + 1)
-    my = [1988] if TEST else [this - 1, this] if RECENT else sorted({int(w[2]) for w in works})
+    ys = [] if MISSING else [2016] if TEST else [this - 1, this] if RECENT else range(1957, this + 1)
+    my = [] if MISSING else [1988] if TEST else [this - 1, this] if RECENT else sorted({int(w[2]) for w in works})
     fm, mal = {}, {}
     for y in ys:
         for m in ((1,) if TEST else (1, 4, 7, 10)):
             fm.update(fm_list(f'/list-anime/release_year/{y}/{m}', TEST))
     print('Filmarks テレビ', len(fm), flush=True)
-    fm.update(fm_list('/list/genre/61', TEST))
+    if not MISSING:
+        fm.update(fm_list('/list/genre/61', TEST))
     print('Filmarks 計', len(fm), flush=True)
     for y in my:
         for s in (('spring',) if TEST else ('winter', 'spring', 'summer', 'fall')):
             mal.update(mal_season(y, s))
     print('MyAnimeList', len(mal), flush=True)
+    first = {}   # MyAnimeList の番号 → いちばん古い作品
+    date = {t[0]: t[2] for t in load(P('catalog', 'search-titles.json'), [])}
+    for w in sorted(works, key=lambda w: date.get(w[0], w[2])):
+        if w[4]:
+            first.setdefault(w[4], w[0])
     # 一覧になかった作品は1件ずつ
     todo = [w for w in works if not (RECENT and int(w[2]) < this - 1)]
-    ff = sorted({w[3] for w in todo if w[3] and w[3] not in fm})
-    mm = sorted({w[4] for w in todo if w[4] and w[4] not in mal})
+    has = lambda w, j: MISSING and old.get(w[0], [0, 0])[j]
+    ff = sorted({w[3] for w in todo if w[3] and w[3] not in fm and not has(w, 0)})
+    mm = sorted({w[4] for w in todo if w[4] and w[4] not in mal and not has(w, 1) and first[w[4]] == w[0]})
     print('一覧にない Filmarks', len(ff), 'MyAnimeList', len(mm), flush=True)
     for c in ff[:FILL]:
         got = fm_marks(get(FM, '/' + ('animes/' if c[0] == 'a' else 'movies/') + c[1:]))
@@ -133,12 +142,12 @@ def main():
         print('1件ずつ：Filmarks', [(c, fm.get(c)) for c in ff[:FILL]], 'MAL', [(c, mal.get(c)) for c in mm[:FILL]])
         return
     # 数が急に少なくなったら（ページの作りが変わったなど）保存しない
-    if not RECENT and (len(fm) < 5000 or len(mal) < 5000):
+    if not RECENT and not MISSING and (len(fm) < 5000 or len(mal) < 5000):
         sys.exit('集まった数が少なすぎるので保存しませんでした')
     pop, by = {}, {}
     for i, kind, y, fc, mc in works:
         o = old.get(i, [0, 0])
-        v = [fm.get(fc, o[0]) if fc else 0, mal.get(mc, o[1]) if mc else 0]
+        v = [fm.get(fc, o[0]) if fc else 0, mal.get(mc, o[1]) if mc and first[mc] == i else 0]
         if v[0] or v[1]:
             pop[i] = v
             by.setdefault((kind, y), {})[i] = v
