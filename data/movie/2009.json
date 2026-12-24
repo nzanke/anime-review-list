@@ -1,112 +1,13 @@
 {
- "w": {
-  "f1149": {
-   "rv": [
-    {
-     "id": "L1e1zww5",
-     "author": "ねりま",
-     "title": "一瞬のユートピアとその軋み",
-     "type": "web",
-     "media": "宇宙、日本、練馬",
-     "url": "https://amberfeb.hatenablog.com/entry/2015/09/14/230419",
-     "date": "2015-09-14",
-     "year": 2015,
-     "src": "aw"
-    },
-    {
-     "id": "mxhf61lcpc3p",
-     "author": "たまごまご",
-     "title": "ガールミーツガールとしての「マイマイ新子と千年の魔法」",
-     "type": "web",
-     "media": "たまごまごごはん",
-     "url": "https://makaronisan.hatenablog.com/entry/20091206/1260044608"
-    }
-   ],
-   "aw": []
-  },
-  "f1134": {
-   "rv": [
-    {
-     "id": "Lotah0b",
-     "author": "ねりま",
-     "title": "少女の幼い身勝手さ",
-     "type": "web",
-     "media": "宇宙、日本、練馬",
-     "url": "https://amberfeb.hatenablog.com/entry/2021/07/14/000000",
-     "date": "2021-07-14",
-     "year": 2021,
-     "src": "aw"
-    }
-   ],
-   "aw": []
-  }
- },
+ "w": {},
  "add": [],
  "hide": [],
  "fix": {},
  "xl": {
-  "f1149": [
-   [
-    "https://gigazine.net/news/20161111-sunao-katabuchi-interview/",
-    "i"
-   ],
-   [
-    "https://animeanime.jp/article/2016/11/26/31513.html",
-    "i"
-   ],
-   [
-    "https://bijutsutecho.com/magazine/interview/21053",
-    "i"
-   ],
-   [
-    "https://web.archive.org/web/https://febri.jp/topics/chikyugai_bg1/",
-    "i"
-   ],
-   [
-    "https://web.archive.org/web/https://febri.jp/topics/chikyugai_bg2/",
-    "i"
-   ],
-   [
-    "https://natalie.mu/eiga/pp/itami4k",
-    "i"
-   ],
-   [
-    "https://natalie.mu/comic/pp/fukufukunochizu",
-    "i"
-   ],
-   [
-    "https://mantan-web.jp/article/20261027dog00m200014000a.html",
-    "i"
-   ]
-  ],
   "f1134": [
    [
-    "https://mantan-web.jp/article/20180719dog00m200052000c.html",
-    "i"
-   ],
-   [
-    "https://mantan-web.jp/article/20180719dog00m200064000c.html",
-    "i"
-   ],
-   [
-    "https://realsound.jp/movie/2020/01/post-484124.html",
-    "i"
-   ],
-   [
-    "https://www.animatetimes.com/news/details.php?id=1624429341",
-    "i"
-   ],
-   [
-    "https://eiga.com/movie/94337/interview/",
-    "i"
-   ],
-   [
-    "https://www.animatetimes.com/news/details.php?id=1631514831",
-    "i"
-   ],
-   [
-    "https://mantan-web.jp/article/20211029dog00m200063000c.html",
-    "i"
+    "https://realsound.jp/movie/2021/07/post-804258.html",
+    "r"
    ]
   ]
  }
