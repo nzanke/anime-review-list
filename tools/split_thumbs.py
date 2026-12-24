@@ -27,9 +27,11 @@ def split():
                   ensure_ascii=False, separators=(',', ':'))
     # マイアニメリストの作品番号も年ごとに分ける（catalog/mal/{movie,tv}/<年>.json）
     mal = json.load(open(P('data', 'anilist-mal.json'), encoding='utf-8')) if os.path.exists(P('data', 'anilist-mal.json')) else {}
+    # 決め直した番号（続編や総集編に第1期・本編の番号が付いていたもの）。0 は「その作品だけのページはない」
+    mal.update(json.load(open(P('data', 'mal-decisions.json'), encoding='utf-8')))
     mout = {}
     for r in rows:
-        if mal.get(r[0]):
+        if mal.get(r[0]) is not None:
             kind = 'movie' if r[0].startswith('f') else 'tv'
             mout.setdefault((kind, r[2][:4]), {})[r[0]] = mal[r[0]]
     if os.path.isdir(P('catalog', 'mal')):

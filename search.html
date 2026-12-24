@@ -152,7 +152,7 @@ footer#credit{font-size:11px;color:var(--sub);padding:24px 16px 40px;line-height
 </style>
 <script>
 /* 古い版のまま表示されないように：version.txt と照らし、違えば1度だけ読み直す。ページを直したら APPV と version.txt を同じ値に */
-const APPV='20261224-2107';
+const APPV='20261224-2154';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===APPV) return;try{if(sessionStorage.getItem('arl-v')===v) return;sessionStorage.setItem('arl-v',v)}catch(e){return}location.reload()}).catch(()=>{});
 </script>
 </head>
@@ -230,7 +230,7 @@ const lenCls=m=>m<30?'短編':m<60?'中編':'長編';
 const kindOf=id=>id[0]==='f'?'movie':'tv';
 const OPT=Object.assign({fTitle:true,fDir:false,fStudio:false,movie:true,tv:true,onlyArt:false,soshu:true,mid:true,short:true},LS.get('arv-opts',{}));
 // 台帳・表紙を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261224-2109';
+const CATV='20261224-2154';
 let TITLES=null, STAFF=null, HAS={}, SOSHU={}, THUMBS=null;
 let LCNT=null;   // インタビュー検索から取り込んだ記事の件数 {w:{作品ID:[インタビュー,レビュー]}}（links/count.json）
 // 作品ごとの件数：手で入れた記事（has.json）＋取り込み記事−年表で削除した取り込み記事
@@ -347,7 +347,7 @@ const lucky=(q,site)=>'https://www.google.com/search?q='+encodeURIComponent(q+' 
 const NOFAV=new Set(['kitsu','notifymoe','bangumi']);   // 公式アイコンがないサイト（データベースの印を出す）
 const DBG=['国内データベース（アニメ）','国内データベース（映画）','海外データベース'];
 function dbItems(k,title,wiki,mal,fm,x,y){
-  x=x||{}; if(!mal&&x.m) mal=x.m; if(!fm&&x.f) fm=x.f.startsWith('movies/')?'m'+x.f.slice(7):x.f.startsWith('animes/')?'a'+x.f.slice(7):'';
+  x=x||{}; if(mal===undefined&&x.m) mal=x.m; if(!fm&&x.f) fm=x.f.startsWith('movies/')?'m'+x.f.slice(7):x.f.startsWith('animes/')?'a'+x.f.slice(7):'';
   const art=wiki||title, [a,sec]=art.split('#');
   const L=[{i:'wiki',t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
   L.push(mal?{i:'mal',t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{i:'mal',t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});

@@ -9,7 +9,7 @@
 --test  ：2季節・映画1ページ・作品ページ2件だけ読み、保存しない
 --recent：今年と去年の作品だけ取り直す（ほかの年は前の数のまま）
 --missing：番号はあるのにまだ数のない作品だけ、作品ページを読む（結び付けを足したあとに使う）
-同じ MyAnimeList の番号が複数の作品に付いているときは、いちばん古い作品だけに数を出す（総集編の特番などに本編の数が出ないように）
+同じ MyAnimeList の番号が複数の作品に付いていて data/mal-decisions.json で確かめていないときは、いちばん古い作品だけに数を出す（総集編の特番などに本編の数が出ないように）
 読めなかったページの作品は、前に取った数を残す。
 """
 import glob, html, json, os, re, sys, time, urllib.error, urllib.request
@@ -99,7 +99,7 @@ def main():
             for w in load(f, []):
                 x = X.get(w[0], {})
                 fc = F.get(w[0]) or re.sub(r'^movies/', 'm', re.sub(r'^animes/', 'a', x.get('f') or ''))
-                works.append((w[0], kind, y, fc, int(M.get(w[0]) or x.get('m') or 0)))
+                works.append((w[0], kind, y, fc, int(M[w[0]] if w[0] in M else x.get('m') or 0)))
     old = load(P('catalog', 'pop.json'), {})
     ys = [] if MISSING else [2016] if TEST else [this - 1, this] if RECENT else range(1957, this + 1)
     my = [] if MISSING else [1988] if TEST else [this - 1, this] if RECENT else sorted({int(w[2]) for w in works})
@@ -117,6 +117,8 @@ def main():
     print('MyAnimeList', len(mal), flush=True)
     first = {}   # MyAnimeList の番号 → いちばん古い作品
     date = {t[0]: t[2] for t in load(P('catalog', 'search-titles.json'), [])}
+    dec = load(P('data', 'mal-decisions.json'), {})   # 番号を確かめた作品（章・クール分けは同じ番号でも全部に数を出す）
+    mine = lambda i, mc: i in dec or first[mc] == i
     for w in sorted(works, key=lambda w: date.get(w[0], w[2])):
         if w[4]:
             first.setdefault(w[4], w[0])
@@ -124,7 +126,7 @@ def main():
     todo = [w for w in works if not (RECENT and int(w[2]) < this - 1)]
     has = lambda w, j: MISSING and old.get(w[0], [0, 0])[j]
     ff = sorted({w[3] for w in todo if w[3] and w[3] not in fm and not has(w, 0)})
-    mm = sorted({w[4] for w in todo if w[4] and w[4] not in mal and not has(w, 1) and first[w[4]] == w[0]})
+    mm = sorted({w[4] for w in todo if w[4] and w[4] not in mal and not has(w, 1) and mine(w[0], w[4])})
     print('一覧にない Filmarks', len(ff), 'MyAnimeList', len(mm), flush=True)
     for c in ff[:FILL]:
         got = fm_marks(get(FM, '/' + ('animes/' if c[0] == 'a' else 'movies/') + c[1:]))
@@ -147,7 +149,7 @@ def main():
     pop, by = {}, {}
     for i, kind, y, fc, mc in works:
         o = old.get(i, [0, 0])
-        v = [fm.get(fc, o[0]) if fc else 0, mal.get(mc, o[1]) if mc and first[mc] == i else 0]
+        v = [fm.get(fc, o[0]) if fc else 0, mal.get(mc, o[1]) if mc and mine(i, mc) else 0]
         if v[0] or v[1]:
             pop[i] = v
             by.setdefault((kind, y), {})[i] = v

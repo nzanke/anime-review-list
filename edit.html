@@ -284,7 +284,7 @@ blockquote.q+blockquote.q{margin-top:6px}
 </style>
 <script>
 /* 古い版のまま表示されないように：version.txt と照らし、違えば1度だけ読み直す。ページを直したら APPV と version.txt を同じ値に */
-const APPV='20261224-2107';
+const APPV='20261224-2154';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===APPV) return;try{if(sessionStorage.getItem('arl-v')===v) return;sessionStorage.setItem('arl-v',v)}catch(e){return}location.reload()}).catch(()=>{});
 </script>
 </head>
@@ -389,7 +389,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const courOf=md=>{let m=parseInt(md,10),d=parseInt((md||'').split('-')[1],10)||0;if(!m)return '冬';if(m%3===0&&m<12&&d>=25)m++;return COURS[Math.floor((m-1)/3)][0]};
 
 // 台帳を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261224-2109';
+const CATV='20261224-2154';
 let CFG=LS.get('arl-cfg',{token:''});
 const MAL={}, FM={};   // FM："movie/1981" -> {作品ID: Filmarksの作品ページ（a…/m…）}
 const EXT={}, VOD={}; let DAN=null;   // DAN：dアニメストアの作品番号（作品ID→[番号, s見放題/tレンタル]）
@@ -810,7 +810,7 @@ const lucky=(q,site)=>'https://www.google.com/search?q='+encodeURIComponent(q+' 
 const NOFAV=new Set(['kitsu','notifymoe','bangumi']);   // 公式アイコンがないサイト（データベースの印を出す）
 const DBG=['国内データベース（アニメ）','国内データベース（映画）','海外データベース'];
 function dbItems(k,title,wiki,mal,fm,x,y){
-  x=x||{}; if(!mal&&x.m) mal=x.m; if(!fm&&x.f) fm=x.f.startsWith('movies/')?'m'+x.f.slice(7):x.f.startsWith('animes/')?'a'+x.f.slice(7):'';
+  x=x||{}; if(mal===undefined&&x.m) mal=x.m; if(!fm&&x.f) fm=x.f.startsWith('movies/')?'m'+x.f.slice(7):x.f.startsWith('animes/')?'a'+x.f.slice(7):'';
   const art=wiki||title, [a,sec]=art.split('#');
   const L=[{i:'wiki',t:a+(sec?'#'+sec:''),s:'Wikipedia',u:'https://ja.wikipedia.org/wiki/'+encodeURIComponent(a.replace(/ /g,'_'))+(sec?'#'+encodeURIComponent(sec.replace(/ /g,'_')):'')}];
   L.push(mal?{i:'mal',t:title,s:'MyAnimeList',u:'https://myanimelist.net/anime/'+mal}:{i:'mal',t:title,s:'MyAnimeList（検索）',u:'https://myanimelist.net/anime.php?q='+encodeURIComponent(title.slice(0,90))});

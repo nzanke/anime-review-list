@@ -4,6 +4,7 @@
 出力：
   catalog/filmarks/{movie,tv}/<年>.json … {作品ID: "a1436/4249"（テレビ。/animes/1436/4249）または "m107190"（映画。/movies/107190）}
   data/filmarks-unsure.json             … 迷う作品（候補つき）。確認ページで依頼者が選ぶ
+  data/filmarks-picks.json              … 題名の違いが大きく自動で結び付かない作品を、Claude が照らして決めたもの
   data/filmarks-decisions.json          … 依頼者の判断 {作品ID: "a…"/"m…" または "none"}。最優先で使い、消さない
 結び付けの決まり：
   題名の末尾の「（第1期）」は外し、「第一章」は「第1章」にしてから比べる
@@ -34,6 +35,19 @@ def code(url):
 
 
 KAN = '一二三四五六七八九'
+
+
+# 英語題とカタカナ題のゆれ（2回目の照合だけで使う）
+ALIAS = [(r'dragon\s*ball', 'ドラゴンボール'), (r'one\s*piece\s*ワンピース|one\s*piece', 'ワンピース')]
+
+
+def plain(t):
+    """題名のゆれをそろえる：かっこ書き（読みがな・別表記）を外し、英語題とカタカナ題をそろえる"""
+    t = unicodedata.normalize('NFKC', t or '')
+    for a, b in ALIAS:
+        t = re.sub(a, b, t, flags=re.I)
+    u = re.sub(r'\([^()]*\)', '', t).strip()
+    return u if len(norm(u)) >= 2 else t
 
 
 def split_season(t):
@@ -73,6 +87,7 @@ def second_pass(rows, fl, dec, found, unsure):
         if c in used:
             continue
         b, n = split_season(t)
+        b = split_season(plain(t))[0] if k == 'movie' else b
         key = (k, int(q[:4]), int(q[5:])) if k == 'tv' and q else (k, int(y)) if k == 'movie' and str(y).isdigit() else None
         if key and b:
             pool.setdefault(key, []).append((b, n, c, t))
@@ -83,6 +98,7 @@ def second_pass(rows, fl, dec, found, unsure):
             continue
         movie = wid.startswith('f')
         b, n = split_season(title)
+        b = split_season(plain(title))[0] if movie else b
         if len(b) < 2:
             continue
         keys = [('movie', int(date[:4]))] if movie else [('tv',) + q for q in quarter(date)]
@@ -122,6 +138,8 @@ def main():
     fl = json.load(open(P('data', 'filmarks-list.json'), encoding='utf-8'))
     rows = json.load(open(P('catalog', 'search-titles.json'), encoding='utf-8'))
     dec = json.load(open(P('data', 'filmarks-decisions.json'), encoding='utf-8')) if os.path.exists(P('data', 'filmarks-decisions.json')) else {}
+    picks = json.load(open(P('data', 'filmarks-picks.json'), encoding='utf-8'))
+    dec = {**picks, **dec}   # 依頼者の判断があればそちらが先
     by = {'tv': {}, 'movie': {}}
     for k, t, u, y, *_ in fl:
         by[k].setdefault(norm(t), []).append((t, u, int(y) if str(y).isdigit() else None))
