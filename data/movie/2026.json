@@ -460,12 +460,12 @@
     {
      "id": "Llrnd7s",
      "type": "web",
-     "title": "劇場アニメ『パリに咲くエトワール』バレエ作画監督・やぐちひろこさんインタビュー",
+     "title": "バレエ作画監督・やぐちひろこさんインタビュー",
      "media": "アニメイトタイムズ",
      "url": "https://www.animatetimes.com/news/details.php?id=1775012474",
-     "src": "aw",
      "date": "2026-04-04",
-     "year": 2026
+     "year": 2026,
+     "src": "aw"
     }
    ]
   }
