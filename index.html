@@ -41,7 +41,7 @@ p.lead{color:var(--sub);margin:0 0 16px}
 </style>
 <script>
 /* 古い版のまま表示されないように：version.txt と照らし、違えば1度だけ読み直す。ページを直したら APPV と version.txt を同じ値に */
-const APPV='20261225-0058';
+const APPV='20261225-0238';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===APPV) return;try{if(sessionStorage.getItem('arl-v')===v) return;sessionStorage.setItem('arl-v',v)}catch(e){return}location.reload()}).catch(()=>{});
 </script>
 </head>

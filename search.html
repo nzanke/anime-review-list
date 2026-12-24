@@ -136,9 +136,9 @@ footer#credit{font-size:11px;color:var(--sub);padding:24px 16px 40px;line-height
 .pn.p2{background:hsl(47 92% 80%);color:var(--ink);font-weight:700}
 .pn.p3{background:hsl(32 95% 72%);color:var(--ink);font-weight:700}
 .pn.p4{background:hsl(6 72% 50%);color:#fff;font-weight:700}
-@media (max-width:640px){   /* 狭い画面：1段目に作品名、2段目に日付と記事の数、右端に登録数 */
-  .row{display:grid;grid-template-columns:30px auto auto 1fr auto;grid-template-areas:"th t t t pop" "th len dt meta pop";gap:2px 8px;padding:8px 10px}
-  .row .th{grid-area:th}.row .t{grid-area:t}.row .len{grid-area:len}.row .len.none{display:none}.row .dt{grid-area:dt;width:auto}.row .meta{grid-area:meta}.row .pop{grid-area:pop}
+@media (max-width:640px){   /* 狭い画面：1段目に作品名、2段目に日付（記事などの数は出さない）、右端に登録数 */
+  .row{display:grid;grid-template-columns:30px auto 1fr auto;grid-template-areas:"th t t pop" "th len dt pop";gap:2px 8px;padding:8px 10px}
+  .row .th{grid-area:th}.row .t{grid-area:t}.row .len{grid-area:len}.row .len.none{display:none}.row .dt{grid-area:dt;width:auto}.row .meta{display:none}.row .pop{grid-area:pop}
 }
 @media (max-width:640px){.pop{flex-direction:column;gap:2px}.pn{width:62px;height:19px;padding:0 5px;font-size:12px}}
 [hidden]{display:none!important}
@@ -152,7 +152,7 @@ footer#credit{font-size:11px;color:var(--sub);padding:24px 16px 40px;line-height
 </style>
 <script>
 /* 古い版のまま表示されないように：version.txt と照らし、違えば1度だけ読み直す。ページを直したら APPV と version.txt を同じ値に */
-const APPV='20261225-0058';
+const APPV='20261225-0238';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===APPV) return;try{if(sessionStorage.getItem('arl-v')===v) return;sessionStorage.setItem('arl-v',v)}catch(e){return}location.reload()}).catch(()=>{});
 </script>
 </head>
