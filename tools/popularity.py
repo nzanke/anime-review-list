@@ -19,7 +19,7 @@ P = lambda *a: os.path.join(ROOT, *a)
 UA = 'Mozilla/5.0 (compatible; anime-review-list/1.0; +https://nzanke.github.io/anime-review-list/)'
 FM, MAL = 'https://filmarks.com', 'https://myanimelist.net'
 TEST, RECENT, MISSING = '--test' in sys.argv, '--recent' in sys.argv, '--missing' in sys.argv
-FILL = 2 if TEST else 700
+FILL = 2 if TEST else 1500
 last, fails = {}, []
 
 
