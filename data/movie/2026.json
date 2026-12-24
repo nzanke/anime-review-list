@@ -238,17 +238,6 @@
      "src": "aw"
     },
     {
-     "id": "L1g7c4r6",
-     "author": "藤津亮太",
-     "title": "「クスノキの番人」「閃光のハサウェイ」「超かぐや姫！」―それぞれの作品の“立ち位置”を探る　〔アニメの門V〕",
-     "type": "web",
-     "media": "アニメ！アニメ！",
-     "url": "https://animeanime.jp/article/2026/02/14/96041.html",
-     "date": "2026-02-14",
-     "year": 2026,
-     "src": "aw"
-    },
-    {
      "id": "L1fb7mqo",
      "author": "AYIA（シネマンドレイク）",
      "title": "ジャパニーズ・ドリームの仮想",
@@ -256,6 +245,17 @@
      "media": "シネマンドレイク",
      "url": "https://cinemandrake.com/cosmic-princess-kaguya",
      "date": "2026-02-20",
+     "year": 2026,
+     "src": "aw"
+    },
+    {
+     "id": "L1g7c4r6",
+     "author": "藤津亮太",
+     "title": "「クスノキの番人」「閃光のハサウェイ」「超かぐや姫！」―それぞれの作品の“立ち位置”を探る　〔アニメの門V〕",
+     "type": "web",
+     "media": "アニメ！アニメ！",
+     "url": "https://animeanime.jp/article/2026/02/14/96041.html",
+     "date": "2026-02-14",
      "year": 2026,
      "src": "aw"
     },
@@ -269,6 +269,39 @@
      "date": "2026-03-05",
      "year": 2026,
      "src": "aw"
+    },
+    {
+     "id": "L101e9sg",
+     "type": "web",
+     "title": "『超かぐや姫！』が示す“オリジナルアニメの力”　伝説的ボカロ曲＆かぐや姫をアップデート",
+     "media": "リアルサウンド映画部",
+     "url": "https://realsound.jp/movie/2026/01/post-2286513.html",
+     "src": "aw",
+     "date": "2026-01-25",
+     "year": 2026,
+     "author": "タニグチリウイチ"
+    },
+    {
+     "id": "L1a04chh",
+     "type": "web",
+     "title": "ボカロノスタルジーを超えた　『超かぐや姫！』は現代アニメファンを本気で感動させる傑作に",
+     "media": "リアルサウンド映画部",
+     "url": "https://realsound.jp/movie/2026/02/post-2297135.html",
+     "src": "aw",
+     "date": "2026-02-05",
+     "year": 2026,
+     "author": "キットゥン希美"
+    },
+    {
+     "id": "L1xfqse8",
+     "type": "web",
+     "title": "『超かぐや姫！』物語で観るか、キャラで観るか　ミュージッククリップ的展開の現代性",
+     "media": "リアルサウンド映画部",
+     "url": "https://realsound.jp/movie/2026/02/post-2318541.html",
+     "src": "aw",
+     "date": "2026-02-28",
+     "year": 2026,
+     "author": "渡邉大輔"
     }
    ],
    "aw": []
