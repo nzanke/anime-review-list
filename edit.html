@@ -86,6 +86,9 @@ details[open]>summary::before{transform:rotate(45deg)}
 .cour{margin-left:14px}
 .cour>summary{padding:6px 2px;font-weight:700;color:var(--acc);font-size:14px}
 .cour>summary .months{color:var(--sub);font-weight:400;font-size:12px}
+.srt{display:flex;justify-content:flex-end;gap:4px;margin:0 0 6px 14px}
+.srt button{border:1px solid var(--line);background:var(--card);border-radius:5px;padding:3px 10px;font-size:13px;line-height:1.5;color:var(--sub);cursor:pointer}
+.srt button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .works{margin:0 0 8px 14px;padding:0;list-style:none}
 .work{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:5px 0}
 .work>summary{padding:7px 8px;gap:6px}
@@ -284,7 +287,7 @@ blockquote.q+blockquote.q{margin-top:6px}
 </style>
 <script>
 /* 古い版のまま表示されないように：version.txt と照らし、違えば1度だけ読み直す。ページを直したら APPV と version.txt を同じ値に */
-const APPV='20261224-2154';
+const APPV='20261225-0058';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===APPV) return;try{if(sessionStorage.getItem('arl-v')===v) return;sessionStorage.setItem('arl-v',v)}catch(e){return}location.reload()}).catch(()=>{});
 </script>
 </head>
@@ -651,6 +654,17 @@ async function loadYear(k,y){
   loadingYears.delete(key); render();
 }
 function filt(ws){return onlyRv?ws.filter(w=>w.rvN||w.aw.length||w.srN):ws}
+// 並び替え：クール（映画は年）ごとに選んで覚える。''＝日付順、0＝Filmarks、1＝MyAnimeList の登録数の多い順（数のない作品は後ろ）
+const SORT=LS.get('arl-sort',{});
+function sortBar(k,id){
+  const v=SORT[id]??'';
+  return `<div class="srt" role="group" aria-label="並び替え">${[['',k==='tv'?'放送日順':'公開日順'],[0,'Filmarks順'],[1,'MAL順']].map(([x,t])=>`<button data-act="sort" data-sid="${id}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
+}
+function sorted(k,y,ws,id){
+  const v=SORT[id]; if(v===undefined) return ws;
+  const P=POP[k+'/'+y]||{}, n=w=>(P[w.id]||[])[v]||0;
+  return ws.slice().sort((a,b)=>n(b)-n(a));
+}
 function yearBody(k,y){
   const all=works(k,y);
   let h='';
@@ -663,13 +677,14 @@ function yearBody(k,y){
       const r=ws.reduce((s,w)=>s+w.rvN,0), a=ws.reduce((s,w)=>s+w.aw.length,0), iv=0, sr=ws.reduce((s,w)=>s+w.srN,0);
       h+=`<details class="cour" data-id="${cid}"${op(cid)||(adding?' open':'')}><summary>${c}<span class="months">${mo}</span>${cntHtml(k,ws.length,r,a,iv,sr)}</summary>`;
       if(openSet.has(cid)||adding){
-        h+=worksHtml(k,y,ws);
+        h+=(ws.length>1?sortBar(k,cid):'')+worksHtml(k,y,sorted(k,y,ws,cid));
         h+= adding?workForm(editing):`<button class="add" data-act="addWork" data-y="${y}" data-cour="${c}">${ic('plus')}${c}クールに台帳にない作品を追加</button>`;
       }
       h+='</details>';
     }
   }else{
-    h+=worksHtml(k,y,filt(all));
+    const ws=filt(all), sid=`movie-y${y}`;
+    h+=(ws.length>1?sortBar(k,sid):'')+worksHtml(k,y,sorted(k,y,ws,sid));
     const adding=editing&&editing.t==='work'&&editing.isNew&&!editing.top&&editing.y==y;
     h+= adding?workForm(editing):`<button class="add" data-act="addWork" data-y="${y}" style="margin-left:14px">${ic('plus')}${y}年に台帳にない作品を追加</button>`;
   }
@@ -1005,6 +1020,9 @@ document.addEventListener('click',async ev=>{
     case 'fltMenu': fltOpen=!fltOpen; render(); break;
     case 'onlyRv': onlyRv=!onlyRv; LS.set('arl-onlyrv',onlyRv); render(); break;
     case 'showSoshu': showSoshu=!showSoshu; LS.set('arl-soshu',showSoshu); render(); break;
+    case 'sort':
+      if(b.dataset.v==='') delete SORT[b.dataset.sid]; else SORT[b.dataset.sid]=+b.dataset.v;
+      LS.set('arl-sort',SORT); render(); break;
     case 'showMid': showMid=!showMid; LS.set('arl-mid',showMid); render(); break;
     case 'showShort': showShort=!showShort; LS.set('arl-short',showShort); render(); break;
     case 'soshu': {
