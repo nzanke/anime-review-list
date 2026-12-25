@@ -14,7 +14,7 @@
   3回目 … 題名が違っても、公開日が同じで共通部分のあるもの（data/filmarks-dates.json。filmarks_dates.py が集める）
   迷う … 題名がほぼ同じ（文字の9割以上が一致）か、題名は一致しても候補が複数あるもの
 """
-import difflib, glob, json, os, re, sys, unicodedata
+import datetime, difflib, glob, json, os, re, sys, unicodedata
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = lambda *a: os.path.join(ROOT, *a)
@@ -152,7 +152,7 @@ def date_cands(found=None):
     J = lambda *a: json.load(open(P(*a), encoding='utf-8')) if os.path.exists(P(*a)) else {}
     if found is None:
         found = {k: v for f in glob.glob(P('catalog', 'filmarks', '*', '*.json')) for k, v in json.load(open(f, encoding='utf-8')).items()}
-    dec, srch, used = J('data', 'filmarks-decisions.json'), J('data', 'filmarks-search.json'), set(found.values())
+    dec, srch, used = {**J('data', 'filmarks-picks.json'), **J('data', 'filmarks-decisions.json')}, J('data', 'filmarks-search.json'), set(found.values())
     tv, mv = {}, {}
     for k, t, u, y, q in J('data', 'filmarks-list.json'):
         c = code(u)
@@ -179,6 +179,16 @@ def date_cands(found=None):
     return out
 
 
+def same_day(a, b, near):
+    """公開日が同じか。near（テレビ）なら前後1日まで同じとみなす（深夜番組は日付の数え方がずれるため）"""
+    if not a or a == b:
+        return a == b
+    try:
+        return near and abs((datetime.date.fromisoformat(a) - datetime.date.fromisoformat(b)).days) <= 1
+    except ValueError:
+        return False
+
+
 def third_pass(rows, found):
     """3回目：公開日が同じで題名に共通部分があり、候補が互いに1つに決まるものを結び付ける"""
     f = P('data', 'filmarks-dates.json')
@@ -186,7 +196,7 @@ def third_pass(rows, found):
     date = {r[0]: r[2] for r in rows}
     pick, back = {}, {}
     for w, cs in date_cands(found).items():
-        hit = [x for x in cs if days.get(x[1], [''])[0] == date[w]]
+        hit = [x for x in cs if same_day(days.get(x[1], [''])[0], date[w], w[0] == 'w' and x[0] >= 0.5)]
         if hit and (len(hit) == 1 or hit[0][0] - hit[1][0] >= 0.15):
             pick[w] = hit[0]; back.setdefault(hit[0][1], []).append((hit[0][0], w))
     done = {}
