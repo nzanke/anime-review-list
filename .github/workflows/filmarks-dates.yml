@@ -1,0 +1,35 @@
+name: Filmarks を公開日で照合する
+on:
+  workflow_dispatch:
+    inputs:
+      n: {description: '読むページ数（0＝全部）', required: false, default: '0'}
+      apply: {description: 'true なら結び付けと登録数の取得まで行う', required: false, default: 'false'}
+  schedule:
+    - cron: '23 19 3 * *'   # 毎月4日 4:23（日本時間）：新しく増えた作品を探して結び付ける
+concurrency: {group: filmarks-search, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - if: ${{ github.event_name == 'schedule' }}
+        run: |
+          python3 tools/filmarks_list.py
+          python3 tools/filmarks_match.py
+          python3 tools/filmarks_search.py 0 60
+      - run: python3 tools/filmarks_dates.py ${{ inputs.n || '0' }}
+      - if: ${{ github.event_name == 'schedule' || inputs.apply == 'true' }}
+        run: |
+          python3 tools/filmarks_match.py
+          python3 tools/split_thumbs.py
+          python3 tools/popularity.py --missing
+      - run: |
+          git config user.name nzanke; git config user.email nzanke@users.noreply.github.com
+          git add data catalog
+          git diff --cached --quiet && exit 0
+          git add search.html edit.html
+          git commit -qm "Filmarks の公開日の照合結果を保存"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

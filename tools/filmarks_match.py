@@ -11,6 +11,7 @@
   候補が1つで題名がほぼ同じ（8割5分以上が一致、年が前後1年以内）なら確か
   確か … 題名（全角半角・カタカナひらがな・記号の違いは無視）が一致し、年が前後1年以内で、候補が1つに絞れる
   2回目 … 「第1期」「Season 1」などの書き方と放送の季節（映画は年）を使い、候補が互いに1つのものを結び付ける
+  3回目 … 題名が違っても、公開日が同じで共通部分のあるもの（data/filmarks-dates.json。filmarks_dates.py が集める）
   迷う … 題名がほぼ同じ（文字の9割以上が一致）か、題名は一致しても候補が複数あるもの
 """
 import difflib, glob, json, os, re, sys, unicodedata
@@ -134,6 +135,68 @@ def second_pass(rows, fl, dec, found, unsure):
     return done
 
 
+def common(a, b):
+    """題名どうしの、続けて一致するいちばん長い部分の長さと、短いほうの題名に占める割合"""
+    k = difflib.SequenceMatcher(None, a, b, False).find_longest_match(0, len(a), 0, len(b)).size
+    return k, k / max(1, min(len(a), len(b)))
+
+
+def bare(t):
+    t = unicodedata.normalize('NFKC', t or '')
+    t = re.sub(r'\([^()]*(期|作|クール|シリーズ)[^()]*\)', '', t)
+    return norm(re.sub(r'劇場版|映画|the\s*movie', '', plain(t), flags=re.I))
+
+
+def date_cands(found=None):
+    """番号のない作品 → [(似ている度合い, 番号, 題名)]。題名に共通部分があり、年（テレビは季節）の合うもの"""
+    J = lambda *a: json.load(open(P(*a), encoding='utf-8')) if os.path.exists(P(*a)) else {}
+    if found is None:
+        found = {k: v for f in glob.glob(P('catalog', 'filmarks', '*', '*.json')) for k, v in json.load(open(f, encoding='utf-8')).items()}
+    dec, srch, used = J('data', 'filmarks-decisions.json'), J('data', 'filmarks-search.json'), set(found.values())
+    tv, mv = {}, {}
+    for k, t, u, y, q in J('data', 'filmarks-list.json'):
+        c = code(u)
+        if c not in used:
+            x = (bare(t), c, t)
+            if k == 'tv' and q:
+                tv.setdefault((int(q[:4]), int(q[5:])), []).append(x)
+            elif k == 'movie':
+                mv.setdefault(int(y) if str(y).isdigit() else 0, []).append(x)
+    out = {}
+    for wid, title, date, *_ in J('catalog', 'search-titles.json'):
+        if wid in found or wid in dec or len(date) < 10:
+            continue
+        a, y = bare(title), int(date[:4])
+        pool = [x for d in (0, y - 1, y, y + 1) for x in mv.get(d, [])] if wid[0] == 'f' else [x for q in quarter(date) for x in tv.get(q, [])]
+        pool += [(bare(t), c, t) for t, c, cy, _ in srch.get(wid, []) if c not in used and (cy is None or abs(cy - y) <= 1)]
+        got = {}
+        for b, c, t in pool:
+            k, r = common(a, b)
+            if k >= 4 or (k >= 2 and r >= .5):
+                got[c] = (round(r * 0.5 + difflib.SequenceMatcher(None, a, b).ratio() * 0.5, 3), c, t)
+        if got:
+            out[wid] = sorted(got.values(), key=lambda x: -x[0])[:6]
+    return out
+
+
+def third_pass(rows, found):
+    """3回目：公開日が同じで題名に共通部分があり、候補が互いに1つに決まるものを結び付ける"""
+    f = P('data', 'filmarks-dates.json')
+    days = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {}
+    date = {r[0]: r[2] for r in rows}
+    pick, back = {}, {}
+    for w, cs in date_cands(found).items():
+        hit = [x for x in cs if days.get(x[1], [''])[0] == date[w]]
+        if hit and (len(hit) == 1 or hit[0][0] - hit[1][0] >= 0.15):
+            pick[w] = hit[0]; back.setdefault(hit[0][1], []).append((hit[0][0], w))
+    done = {}
+    for c, ws in back.items():
+        ws.sort(reverse=True)
+        if len(ws) == 1 or ws[0][0] - ws[1][0] >= 0.15:
+            w = ws[0][1]; found[w] = c; done[w] = (pick[w][2], pick[w][0])
+    return done
+
+
 def main():
     fl = json.load(open(P('data', 'filmarks-list.json'), encoding='utf-8'))
     rows = json.load(open(P('catalog', 'search-titles.json'), encoding='utf-8'))
@@ -175,6 +238,12 @@ def main():
         if cands:
             unsure.append({'id': wid, 'title': title, 'date': date, 'cands': [{'t': c[0], 'u': c[1], 'y': c[2]} for c in cands[:4]]})
     done = second_pass(rows, fl, dec, found, unsure)
+    done3 = third_pass(rows, found)
+    unsure[:] = [x for x in unsure if x['id'] not in done3]
+    if '--show3' in sys.argv:
+        t = {r[0]: r for r in rows}
+        for w, (n, sc) in sorted(done3.items(), key=lambda z: z[1][1]):
+            print(sc, w, t[w][2], t[w][1], '→', n, found[w])
     if '--show' in sys.argv:
         t = {r[0]: r for r in rows}
         for w, (n, sc) in done.items():
