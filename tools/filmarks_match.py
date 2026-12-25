@@ -199,7 +199,7 @@ def third_pass(rows, found):
         # 公開日が載っていないページは、題名がほぼ同じで製作年も同じ（前後1年まで）なら結び付ける
         def year_ok(x):
             d = (days.get(x[1]) or ['', 0, 0]) + [0]
-            return not d[0] and d[2] and x[0] >= 0.95 and abs(d[2] - int(date[w][:4])) <= 1
+            return (w[0] == 'f') == (x[1][0] == 'm') and not d[0] and d[2] and x[0] >= 0.95 and abs(d[2] - int(date[w][:4])) <= 1
         hit = [x for x in cs if year_ok(x) or same_day(days.get(x[1], [''])[0], date[w], w[0] == 'w' and x[0] >= 0.5)]
         if hit and (len(hit) == 1 or hit[0][0] - hit[1][0] >= 0.15):
             pick[w] = hit[0]; back.setdefault(hit[0][1], []).append((hit[0][0], w))
