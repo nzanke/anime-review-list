@@ -64,6 +64,14 @@ for kind, years in out.items():
 for name, data in (('search-titles.json', titles), ('search-staff.json', staff)):
     with open(os.path.join(root, name), 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+# 年表の見出しの作品数用：映画の年ごとの [短編, 中編, 総集編の短編, 総集編の中編] の本数
+_sp = os.path.join(here, '..', 'data', 'soshu.json')
+_soshu = json.load(open(_sp, encoding='utf-8')) if os.path.exists(_sp) else {}
+_len = {}
+for y, ws in out.get('movie', {}).items():
+    ms = [(w[5], w[0] in _soshu) for w in ws if len(w) > 5 and w[5]]
+    _len[y] = [sum(a <= m < b and s == q for m, s in ms) for q in (False, True) for a, b in ((0, 30), (30, 60))]
+index['len'] = {y: v for y, v in _len.items() if any(v)}
 with open(os.path.join(root, 'index.json'), 'w', encoding='utf-8') as f:
     json.dump(index, f, ensure_ascii=False, separators=(',', ':'))
 # 表紙の一覧を年ごとに分け、ページの読み込みの目印を付け直す
@@ -71,4 +79,4 @@ import importlib.util
 _spec = importlib.util.spec_from_file_location('split_thumbs', os.path.join(here, 'split_thumbs.py'))
 _st = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_st)
 _st.split(); _st.stamp()
-print('上映時間あり', len(minutes)); print({k: (len(v), sum(v.values())) for k, v in index.items()})
+print('上映時間あり', len(minutes)); print({k: (len(v), sum(v.values())) for k, v in index.items() if k != 'len'})

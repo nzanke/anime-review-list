@@ -152,7 +152,7 @@ footer#credit{font-size:11px;color:var(--sub);padding:24px 16px 40px;line-height
 </style>
 <script>
 /* 古い版のまま表示されないように：version.txt と照らし、違えば1度だけ読み直す。ページを直したら APPV と version.txt を同じ値に */
-const APPV='20261225-0240';
+const APPV='20261225-1515';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===APPV) return;try{if(sessionStorage.getItem('arl-v')===v) return;sessionStorage.setItem('arl-v',v)}catch(e){return}location.reload()}).catch(()=>{});
 </script>
 </head>
@@ -230,7 +230,7 @@ const lenCls=m=>m<30?'短編':m<60?'中編':'長編';
 const kindOf=id=>id[0]==='f'?'movie':'tv';
 const OPT=Object.assign({fTitle:true,fDir:false,fStudio:false,movie:true,tv:true,onlyArt:false,soshu:true,mid:true,short:true},LS.get('arv-opts',{}));
 // 台帳・表紙を作り直すたびに tools/split_thumbs.py が書き換える目印（古い控えと混ざらないように）
-const CATV='20261225-1246';
+const CATV='20261225-1515';
 let TITLES=null, STAFF=null, HAS={}, SOSHU={}, THUMBS=null;
 let LCNT=null;   // インタビュー検索から取り込んだ記事の件数 {w:{作品ID:[インタビュー,レビュー]}}（links/count.json）
 // 作品ごとの件数：手で入れた記事（has.json）＋取り込み記事−年表で削除した取り込み記事
@@ -317,7 +317,7 @@ function rowHtml(w){
   const dirs=st?(st.dir||'').split('、').filter(Boolean):[], sts=st?(st.studio||'').split('、').filter(x=>x&&x!=='-'):[];
   const sub=(dirs.length||sts.length)?`<span class="sub">${dirs.length?`<span>${ic('mega')}${esc(dirs.length>2?dirs.slice(0,2).join('・')+' ほか':dirs.join('・'))}</span>`:''}${sts.length?`<span class="ss">${ic('studio')}${esc(sts[0])}${sts.length>1?' ほか':''}</span>`:''}</span>`:'';
   const len=k==='movie'?(w.min?`<span class="len l${lenCls(w.min)[0]}" title="${lenCls(w.min)}（${w.min}分）">${lenCls(w.min)[0]}</span>`:'<span class="len none"></span>'):'<span class="len none"></span>';
-  const c=cnt(w.id), meta=c[0]+c[1]+c[2]?`<span class="meta">${c[0]?`<span title="レビュー">${ic('doc')}${c[0]}</span>`:''}${c[1]?`<span title="資料">${ic('lib')}${c[1]}</span>`:''}${c[2]?`<span class="aw" title="受賞歴">${ic('trophy')}${c[2]}</span>`:''}</span>`:'';
+  const c=cnt(w.id), meta=c[0]+c[2]?`<span class="meta">${c[0]?`<span title="レビュー">${ic('doc')}${c[0]}</span>`:''}${c[2]?`<span class="aw" title="受賞歴">${ic('trophy')}${c[2]}</span>`:''}</span>`:'';
   const th=thumb(w.id,'small');
   return `<li><a class="row" href="./edit.html#w/${k}/${y}/${encodeURIComponent(w.id)}"><span class="th">${th?`<img src="${th}" alt="" loading="lazy" decoding="async">`:ic(k==='tv'?'tv':'film')}</span>${len}<span class="dt">${fmtD(w.date)}</span><span class="t"><span class="tt" title="${esc(w.title)}">${esc(w.title)}${SOSHU[w.id]?'<span class="tag">総集編</span>':''}</span>${sub}</span>${meta}${popHtml(k,(POPS||{})[w.id])}</a></li>`;
 }
