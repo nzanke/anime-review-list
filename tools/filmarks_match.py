@@ -11,7 +11,7 @@
   候補が1つで題名がほぼ同じ（8割5分以上が一致、年が前後1年以内）なら確か
   確か … 題名（全角半角・カタカナひらがな・記号の違いは無視）が一致し、年が前後1年以内で、候補が1つに絞れる
   2回目 … 「第1期」「Season 1」などの書き方と放送の季節（映画は年）を使い、候補が互いに1つのものを結び付ける
-  3回目 … 題名が違っても、公開日が同じで共通部分のあるもの（data/filmarks-dates.json。filmarks_dates.py が集める）
+  3回目 … 題名が違っても、公開日が同じで共通部分のあるもの、公開日がなければ題名がほぼ同じで製作年が同じもの（data/filmarks-dates.json。filmarks_dates.py が集める）
   迷う … 題名がほぼ同じ（文字の9割以上が一致）か、題名は一致しても候補が複数あるもの
 """
 import datetime, difflib, glob, json, os, re, sys, unicodedata
@@ -168,7 +168,7 @@ def date_cands(found=None):
             continue
         a, y = bare(title), int(date[:4])
         pool = [x for d in (0, y - 1, y, y + 1) for x in mv.get(d, [])] if wid[0] == 'f' else [x for q in quarter(date) for x in tv.get(q, [])]
-        pool += [(bare(t), c, t) for t, c, cy, _ in srch.get(wid, []) if c not in used and (cy is None or abs(cy - y) <= 1)]
+        pool += [(bare(t), c, t) for t, c, cy, _ in srch.get(wid, []) if c not in used and (cy is None or abs(cy - y) <= 1 or bare(t) == a)]   # 検索結果の年は再上映の年のことがある
         got = {}
         for b, c, t in pool:
             k, r = common(a, b)
@@ -196,7 +196,11 @@ def third_pass(rows, found):
     date = {r[0]: r[2] for r in rows}
     pick, back = {}, {}
     for w, cs in date_cands(found).items():
-        hit = [x for x in cs if same_day(days.get(x[1], [''])[0], date[w], w[0] == 'w' and x[0] >= 0.5)]
+        # 公開日が載っていないページは、題名がほぼ同じで製作年も同じ（前後1年まで）なら結び付ける
+        def year_ok(x):
+            d = (days.get(x[1]) or ['', 0, 0]) + [0]
+            return not d[0] and d[2] and x[0] >= 0.95 and abs(d[2] - int(date[w][:4])) <= 1
+        hit = [x for x in cs if year_ok(x) or same_day(days.get(x[1], [''])[0], date[w], w[0] == 'w' and x[0] >= 0.5)]
         if hit and (len(hit) == 1 or hit[0][0] - hit[1][0] >= 0.15):
             pick[w] = hit[0]; back.setdefault(hit[0][1], []).append((hit[0][0], w))
     done = {}
